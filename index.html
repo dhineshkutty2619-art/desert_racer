@@ -1,89 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
+<title>Main Menu</title>
 <style>
-body{
-    margin:0;
-    background:#050b18;
-    color:white;
-    font-family:Arial;
-}
-
-.screen{
-    display:none;
-    height:100vh;
-    align-items:center;
-    justify-content:center;
-    flex-direction:column;
-}
-
-.active{
-    display:flex;
-}
-
-button{
-    width:220px;
-    padding:18px;
-    margin:12px;
-    font-size:24px;
-    font-weight:bold;
-    color:white;
-    background:#10243e;
-    border:2px solid cyan;
-    border-radius:10px;
-}
-
-button:active{
-    transform:scale(0.95);
-}
-
-.dummy{
-    opacity:0.5;
-}
+body{margin:0;background:#050b18;color:#fff;font-family:Arial,sans-serif}
+.screen{display:none;min-height:100vh;justify-content:center;align-items:center;flex-direction:column}
+.active{display:flex}
+button{width:220px;padding:14px;margin:8px;font-size:22px;font-weight:bold;color:#fff;background:#10243e;border:2px solid cyan;border-radius:10px}
 </style>
 </head>
-
 <body>
-
-<!-- START SCREEN -->
-
 <div id="start" class="screen active">
-    <button onclick="show('menu')">START</button>
+  <button onclick="show('menu')">START</button>
 </div>
-
-<!-- MAIN MENU -->
-
 <div id="menu" class="screen">
-    <button class="dummy">PLAY</button>
-    <button onclick="show('mods')">MODS</button>
+  <button onclick="show('mods')">MODS</button>
+  <button onclick="show('start')">BACK</button>
 </div>
-
-<!-- MODS SCREEN -->
-
 <div id="mods" class="screen">
-    <button onclick="show('racing')">RACING</button>
-    <button class="dummy">MULTIPLAYER</button>
+  <button onclick="location.href='game/index.html'">RACING</button>
+  <button onclick="show('menu')">BACK</button>
 </div>
-
-<!-- EMPTY RACING SCREEN -->
-
-<div id="racing" class="screen">
-</div>
-
 <script>
 function show(id){
-    document.querySelectorAll('.screen')
-    .forEach(screen=>{
-        screen.classList.remove('active');
-    });
-
-    document.getElementById(id)
-    .classList.add('active');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
 }
 </script>
-
 </body>
 </html>
