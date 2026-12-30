@@ -5,332 +5,275 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mountain Rally Racer</title>
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; margin: 0; padding: 0; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #1a2417; font-family: system-ui, sans-serif; color: #fff; }
+    #gameCanvas { display: block; width: 100vw; height: 100vh; }
+    .overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(20, 28, 18, 0.95); z-index: 20; padding: 20px; text-align: center; }
+    .hidden { display: none !important; }
+    h1 { font-size: clamp(2rem, 6vw, 3.2rem); color: #ffae00; margin-bottom: 10px; }
+    .btn { background: #d96b00; color: #fff; border: 2px solid #ffe19e; padding: 14px 32px; font-size: 1.1rem; font-weight: 700; border-radius: 10px; cursor: pointer; margin: 8px; min-width: 240px; }
+    .btn-secondary { background: #2c4727; border-color: #82b576; }
+    .input-box { padding: 12px; font-size: 1.1rem; border-radius: 8px; border: 2px solid #ffae00; background: #1d1a14; color: #fff; text-align: center; text-transform: uppercase; width: 240px; margin: 10px 0; }
+    .room-code-display { font-size: 1.6rem; font-weight: 800; color: #7dff70; letter-spacing: 4px; margin: 10px 0; padding: 10px 20px; border: 1px dashed #7dff70; border-radius: 8px; }
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+    #minimapBox { position: absolute; top: 12px; left: 12px; width: 120px; height: 120px; background: rgba(0,0,0,0.7); border: 2px solid #ffae00; border-radius: 10px; overflow: hidden; }
+    #posBox { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); border: 2px solid #666; border-radius: 10px; padding: 6px 16px; text-align: center; }
+    #speedBox { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.75); border: 2px solid #ffae00; border-radius: 10px; padding: 10px 16px; text-align: right; }
+    #speedValue { font-size: 2rem; font-weight: 900; color: #7dff70; }
+    #steeringContainer { position: absolute; bottom: 18px; left: 18px; width: 150px; height: 150px; pointer-events: auto; }
+    #steeringWheel { width: 100%; height: 100%; border-radius: 50%; border: 12px solid #2b2b2b; position: relative; background: #1c1c1c; cursor: grab; }
+    #steeringWheel::before { content: ""; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 12px; height: 14px; background: #ff2e2e; }
+    .wheel-hub { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 42px; height: 42px; border-radius: 50%; background: #111; border: 2px solid #ffae00; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #ffae00; }
+    #controlsRight { position: absolute; bottom: 18px; right: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: auto; }
+    #gearBox { display: flex; gap: 6px; background: rgba(0,0,0,0.75); padding: 6px; border-radius: 8px; }
+    .gear-btn { width: 42px; height: 38px; border: 1px solid #888; border-radius: 6px; background: #222; color: #fff; font-weight: 700; cursor: pointer; }
+    .gear-btn.active { background: #ffae00; color: #111; }
+    #pedalsBox { display: flex; gap: 12px; }
+    .pedal { border-radius: 10px; border: 2px solid #ccc; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    #brakePedal { width: 68px; height: 90px; background: #9e1b1b; }
+    #gasPedal { width: 72px; height: 120px; background: #1e7a31; }
+    #exitBtn { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); pointer-events: auto; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid #888; padding: 6px 14px; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="startScreen" class="overlay">
+    <h1>Mountain Rally</h1>
+    <button class="btn" id="btnStart">START</button>
+  </div>
+
+  <div id="menuScreen" class="overlay hidden">
+    <h1>Select Mode</h1>
+    <button class="btn" id="btnSingle">PLAYER (vs 4 NPCs)</button>
+    <button class="btn btn-secondary" id="btnMulti">MULTIPLAYER</button>
+  </div>
+
+  <div id="multiScreen" class="overlay hidden">
+    <h1>Multiplayer</h1>
+    <button class="btn" id="btnGenRoom">GENERATE ROOM</button>
+    <div id="roomCode" class="room-code-display hidden"></div>
+    <input id="joinInput" class="input-box" placeholder="ROOM CODE" maxlength="6" />
+    <button class="btn btn-secondary" id="btnJoinRoom">JOIN ROOM</button>
+    <button class="btn btn-secondary" id="btnBack">BACK</button>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div id="minimapBox"><canvas id="miniCanvas" width="120" height="120"></canvas></div>
+    <div id="posBox"><div id="posText">1 / 5</div><div id="lapText">LAP 1 / 3</div></div>
+    <div id="speedBox"><div id="speedValue">0</div><div>KM/H</div><div id="steerInfo">0° | 0.0T</div></div>
+    <div id="steeringContainer"><div id="steeringWheel"><div class="wheel-hub" id="hubText">0T</div></div></div>
+    <div id="controlsRight">
+      <div id="gearBox">
+        <button class="gear-btn active" data-gear="D">D</button>
+        <button class="gear-btn" data-gear="N">N</button>
+        <button class="gear-btn" data-gear="R">R</button>
+      </div>
+      <div id="pedalsBox">
+        <div id="brakePedal" class="pedal">BRAKE</div>
+        <div id="gasPedal" class="pedal">GAS</div>
+      </div>
+    </div>
+    <button id="exitBtn">MENU</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('miniCanvas');
+    const miniCtx = miniCanvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth || 800;
+      canvas.height = window.innerHeight || 600;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const track = [
+      {x:0,y:0},{x:650,y:-40},{x:1180,y:240},{x:1550,y:80},{x:1950,y:420},
+      {x:1750,y:1020},{x:1220,y:1180},{x:960,y:820},{x:460,y:1050},{x:120,y:1450},
+      {x:-580,y:1380},{x:-1020,y:920},{x:-850,y:380},{x:-1250,y:-150},{x:-720,y:-520},{x:-280,y:-220}
+    ];
+    const roadWidth = 220;
+    const totalLaps = 3;
+    let cars = [];
+    let gear = 'D', gas = false, brake = false;
+    let steerDeg = 0, dragging = false, lastAngle = 0, rafId = null;
+    const MAX_STEER = 1080;
+
+    function createCars() {
+      const colors = ['#ff3b30','#007aff','#ffd60a','#af52de','#34c759'];
+      cars = Array.from({length: 5}, (_, i) => ({
+        isPlayer: i === 0,
+        x: -30 - i * 45,
+        y: i % 2 === 0 ? -35 : 35,
+        angle: 0,
+        speed: 0,
+        color: colors[i],
+        wp: 1,
+        lap: 1,
+        progress: 0,
+        npcFactor: 0.78 + i * 0.05
+      }));
     }
 
-    body, html {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #1a2417;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      color: #fff;
+    const show = (id) => {
+      ['startScreen','menuScreen','multiScreen','hud'].forEach(s =>
+        document.getElementById(s).classList.toggle('hidden', s !== id)
+      );
+    };
+
+    document.getElementById('btnStart').onclick = () => show('menuScreen');
+    document.getElementById('btnSingle').onclick = () => startGame();
+    document.getElementById('btnMulti').onclick = () => show('multiScreen');
+    document.getElementById('btnBack').onclick = () => show('menuScreen');
+    document.getElementById('btnGenRoom').onclick = () => {
+      const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+      const box = document.getElementById('roomCode');
+      box.textContent = code;
+      box.classList.remove('hidden');
+      setTimeout(() => startGame(), 600);
+    };
+    document.getElementById('btnJoinRoom').onclick = () => {
+      if (document.getElementById('joinInput').value.trim().length >= 3) startGame();
+    };
+    document.getElementById('exitBtn').onclick = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      show('menuScreen');
+    };
+
+    document.querySelectorAll('.gear-btn').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.gear-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        gear = b.dataset.gear;
+      };
+    });
+
+    const bindHold = (id, fn) => {
+      const el = document.getElementById(id);
+      const on = (e) => { e.preventDefault(); fn(true); };
+      const off = (e) => { e.preventDefault(); fn(false); };
+      el.onmousedown = el.ontouchstart = on;
+      window.addEventListener('mouseup', off);
+      el.ontouchend = el.ontouchcancel = off;
+    };
+    bindHold('gasPedal', v => gas = v);
+    bindHold('brakePedal', v => brake = v);
+
+    const wheel = document.getElementById('steeringWheel');
+    const getAngle = (e) => {
+      const r = wheel.getBoundingClientRect();
+      const p = e.touches ? e.touches[0] : e;
+      return Math.atan2(p.clientY - (r.top + r.height/2), p.clientX - (r.left + r.width/2)) * 180 / Math.PI;
+    };
+    const updateWheel = () => {
+      wheel.style.transform = `rotate(${steerDeg}deg)`;
+      const t = (steerDeg / 360).toFixed(1);
+      document.getElementById('hubText').textContent = `${t}T`;
+      document.getElementById('steerInfo').textContent = `${Math.round(steerDeg)}° | ${t}T`;
+    };
+    wheel.onmousedown = wheel.ontouchstart = (e) => { e.preventDefault(); dragging = true; lastAngle = getAngle(e); };
+    window.addEventListener('mousemove', (e) => { if (!dragging) return; const a = getAngle(e); let d = a - lastAngle; if (d > 180) d -= 360; if (d < -180) d += 360; steerDeg = Math.max(-MAX_STEER, Math.min(MAX_STEER, steerDeg + d)); lastAngle = a; updateWheel(); });
+    window.addEventListener('touchmove', (e) => { if (!dragging) return; const a = getAngle(e); let d = a - lastAngle; if (d > 180) d -= 360; if (d < -180) d += 360; steerDeg = Math.max(-MAX_STEER, Math.min(MAX_STEER, steerDeg + d)); lastAngle = a; updateWheel(); }, {passive:false});
+    window.addEventListener('mouseup', () => dragging = false);
+    window.addEventListener('touchend', () => dragging = false);
+
+    const keys = {};
+    window.onkeydown = e => keys[e.code] = true;
+    window.onkeyup = e => keys[e.code] = false;
+
+    function startGame() {
+      resize();
+      createCars();
+      steerDeg = 0;
+      updateWheel();
+      show('hud');
+      if (rafId) cancelAnimationFrame(rafId);
+      loop();
     }
 
-    #gameCanvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
+    function loop() {
+      if (!cars.length) return;
+      const p = cars[0];
+      const g = gas || keys['ArrowUp'] || keys['KeyW'];
+      const b = brake || keys['ArrowDown'] || keys['KeyS'];
+      if (keys['ArrowLeft'] || keys['KeyA']) { steerDeg = Math.max(-MAX_STEER, steerDeg - 25); updateWheel(); }
+      if (keys['ArrowRight'] || keys['KeyD']) { steerDeg = Math.min(MAX_STEER, steerDeg + 25); updateWheel(); }
 
-    /* Overlay Screens */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, rgba(20, 28, 18, 0.94), rgba(45, 34, 20, 0.94));
-      z-index: 20;
-      padding: 20px;
-      text-align: center;
-    }
+      if (gear === 'D' && g) p.speed += 0.22;
+      else if (gear === 'R' && g) p.speed -= 0.16;
+      if (b) p.speed *= 0.9;
+      p.speed *= 0.985;
+      p.speed = Math.max(-4.5, Math.min(12.5, p.speed));
 
-    .hidden {
-      display: none !important;
-    }
+      if (Math.abs(p.speed) > 0.15) {
+        p.angle += (steerDeg / MAX_STEER) * 0.055 * (p.speed >= 0 ? 1 : -1);
+      }
+      p.x += Math.cos(p.angle) * p.speed;
+      p.y += Math.sin(p.angle) * p.speed;
 
-    h1 {
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      letter-spacing: 2px;
-      color: #ffae00;
-      text-shadow: 0 4px 12px rgba(0,0,0,0.8);
-      margin-bottom: 10px;
-      text-transform: uppercase;
-    }
+      cars.forEach(c => {
+        if (!c.isPlayer) {
+          const target = track[c.wp];
+          const a = Math.atan2(target.y - c.y, target.x - c.x);
+          let diff = a - c.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          c.angle += Math.max(-0.05, Math.min(0.05, diff));
+          c.speed += (8.8 * c.npcFactor - c.speed) * 0.05;
+          c.x += Math.cos(c.angle) * c.speed;
+          c.y += Math.sin(c.angle) * c.speed;
+        }
+        const wp = track[c.wp];
+        const d = Math.hypot(wp.x - c.x, wp.y - c.y);
+        if (d < 160) { c.wp = (c.wp + 1) % track.length; if (c.wp === 0) c.lap++; }
+        c.progress = c.lap * track.length + c.wp - d / 1000;
+      });
 
-    .subtitle {
-      font-size: 1rem;
-      color: #d6cbb5;
-      margin-bottom: 30px;
-    }
+      const rank = [...cars].sort((a,b) => b.progress - a.progress).findIndex(c => c.isPlayer) + 1;
+      document.getElementById('posText').textContent = `${rank} / 5`;
+      document.getElementById('lapText').textContent = `LAP ${Math.min(p.lap, totalLaps)} / ${totalLaps}`;
+      document.getElementById('speedValue').textContent = Math.round(Math.abs(p.speed) * 18);
 
-    .btn {
-      background: linear-gradient(180deg, #ff9d00, #d96b00);
-      color: #fff;
-      border: 2px solid #ffe19e;
-      padding: 14px 36px;
-      font-size: 1.2rem;
-      font-weight: bold;
-      border-radius: 10px;
-      cursor: pointer;
-      margin: 8px;
-      min-width: 240px;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.5);
-      transition: transform 0.1s;
-    }
+      ctx.fillStyle = '#334a26';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(canvas.width/2 - p.x, canvas.height/2 - p.y);
 
-    .btn:active {
-      transform: scale(0.95);
-    }
+      ctx.beginPath();
+      track.forEach((pt,i) => i ? ctx.lineTo(pt.x,pt.y) : ctx.moveTo(pt.x,pt.y));
+      ctx.closePath();
+      ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#6b4e2e'; ctx.lineWidth = roadWidth + 50; ctx.stroke();
+      ctx.strokeStyle = '#9e7a4f'; ctx.lineWidth = roadWidth; ctx.stroke();
 
-    .btn-secondary {
-      background: linear-gradient(180deg, #3c5935, #22361d);
-      border-color: #82b576;
-    }
+      cars.forEach(c => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.angle);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-24, -13, 48, 26);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(18, -9, 5, 18);
+        ctx.restore();
+      });
+      ctx.restore();
 
-    .input-box {
-      padding: 12px 16px;
-      font-size: 1.1rem;
-      border-radius: 8px;
-      border: 2px solid #ffae00;
-      background: #1d1a14;
-      color: #fff;
-      text-align: center;
-      text-transform: uppercase;
-      width: 240px;
-      margin: 10px 0;
-    }
+      miniCtx.clearRect(0, 0, 120, 120);
+      miniCtx.save();
+      miniCtx.translate(54, 40);
+      miniCtx.scale(0.03, 0.03);
+      miniCtx.beginPath();
+      track.forEach((pt,i) => i ? miniCtx.lineTo(pt.x,pt.y) : miniCtx.moveTo(pt.x,pt.y));
+      miniCtx.closePath();
+      miniCtx.strokeStyle = '#ffae00'; miniCtx.lineWidth = 140; miniCtx.stroke();
+      cars.forEach(c => { miniCtx.beginPath(); miniCtx.arc(c.x, c.y, 140, 0, Math.PI*2); miniCtx.fillStyle = c.isPlayer ? '#0f0' : '#fff'; miniCtx.fill(); });
+      miniCtx.restore();
 
-    .room-code-display {
-      font-size: 1.8rem;
-      font-weight: bold;
-      color: #7dff70;
-      letter-spacing: 4px;
-      margin: 10px 0;
-      background: rgba(0,0,0,0.5);
-      padding: 10px 24px;
-      border-radius: 8px;
-      border: 1px dashed #7dff70;
+      rafId = requestAnimationFrame(loop);
     }
-
-    /* HUD */
-    #hud {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    /* Top Left: Mini-map */
-    #minimapBox {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      width: 130px;
-      height: 130px;
-      background: rgba(15, 22, 14, 0.72);
-      border: 2px solid #ffae00;
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    #minimapCanvas {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Top Center: Position & Lap */
-    #posBox {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.65);
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      border-radius: 10px;
-      padding: 6px 18px;
-      text-align: center;
-    }
-
-    #positionText {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #ffae00;
-    }
-
-    #lapText {
-      font-size: 0.85rem;
-      color: #eee;
-    }
-
-    /* Top Right: Speedometer */
-    #speedBox {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(0, 0, 0, 0.72);
-      border: 2px solid #ffae00;
-      border-radius: 12px;
-      padding: 10px 18px;
-      min-width: 115px;
-      text-align: right;
-    }
-
-    #speedValue {
-      font-size: 2.2rem;
-      font-weight: 900;
-      color: #7dff70;
-      line-height: 1;
-    }
-
-    #speedUnit {
-      font-size: 0.8rem;
-      color: #ccc;
-    }
-
-    #steeringAngleText {
-      font-size: 0.72rem;
-      color: #ffce6b;
-      margin-top: 4px;
-    }
-
-    /* Bottom Left: 3-Rotation Steering Wheel */
-    #steeringContainer {
-      position: absolute;
-      bottom: 18px;
-      left: 18px;
-      width: 165px;
-      height: 165px;
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #steeringWheel {
-      width: 155px;
-      height: 155px;
-      border-radius: 50%;
-      border: 14px solid #2b2b2b;
-      box-shadow: inset 0 0 10px #000, 0 6px 18px rgba(0,0,0,0.7);
-      position: relative;
-      background: radial-gradient(circle, rgba(40,40,40,0.3) 20%, transparent 70%);
-      cursor: grab;
-    }
-
-    #steeringWheel::before {
-      content: "";
-      position: absolute;
-      top: -14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 14px;
-      height: 16px;
-      background: #ff2e2e;
-      border-radius: 3px;
-    }
-
-    .spoke-h {
-      position: absolute;
-      top: 50%;
-      left: 0;
-      right: 0;
-      height: 14px;
-      background: #3d3d3d;
-      transform: translateY(-50%);
-    }
-
-    .spoke-v {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      width: 14px;
-      height: 50%;
-      background: #3d3d3d;
-      transform: translateX(-50%);
-    }
-
-    .wheel-hub {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: #1c1c1c;
-      border: 3px solid #ffae00;
-      transform: translate(-50%, -50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.65rem;
-      font-weight: bold;
-      color: #ffae00;
-    }
-
-    /* Bottom Right: Gear Selector + Pedals */
-    #controlsRight {
-      position: absolute;
-      bottom: 18px;
-      right: 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-      pointer-events: auto;
-    }
-
-    #gearBox {
-      display: flex;
-      gap: 6px;
-      background: rgba(0, 0, 0, 0.72);
-      padding: 6px;
-      border-radius: 10px;
-      border: 2px solid #555;
-    }
-
-    .gear-btn {
-      width: 44px;
-      height: 40px;
-      border: 2px solid #666;
-      border-radius: 8px;
-      background: #222;
-      color: #ccc;
-      font-size: 1.1rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .gear-btn.active {
-      background: #ffae00;
-      color: #111;
-      border-color: #fff;
-      box-shadow: 0 0 10px #ffae00;
-    }
-
-    #pedalsBox {
-      display: flex;
-      gap: 14px;
-      align-items: flex-end;
-    }
-
-    .pedal {
-      border-radius: 10px;
-      border: 3px solid #aaa;
-      font-weight: bold;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.65);
-      cursor: pointer;
-    }
-
-    #brakePedal {
-      width: 68px;
-      height: 92px;
-      background: linear-gradient(180deg, #b82525, #691010);
-      font-size: 0.9rem;
-    }
-
-    #gasPedal {
-      width: 72px;
-      height: 122px
+  </script>
+</body>
+</html>
