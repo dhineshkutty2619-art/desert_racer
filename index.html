@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#000000">
 
-    <title>Street Racer - Multiplayer</title>
+    <title>Street Racer - Landscape Multiplayer</title>
     
     <!-- மல்டிபிளேயருக்கான இலவச PeerJS லைப்ரரி -->
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
@@ -21,6 +21,7 @@
             padding: 0;
             box-sizing: border-box;
             user-select: none;
+            -webkit-user-select: none;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
@@ -30,6 +31,7 @@
             overflow: hidden;
             background-color: #111;
             color: #fff;
+            touch-action: none;
         }
 
         #gameCanvas {
@@ -39,7 +41,41 @@
             background-color: #2c2c2c;
         }
 
-        /* UI திரைகள் */
+        /* போன் Portrait-இல் இருந்தால் எச்சரிக்கை திரை */
+        #rotateOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media screen and (orientation: portrait) {
+            #rotateOverlay {
+                display: flex;
+            }
+        }
+
+        .rotate-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: tilt 1.5s infinite ease-in-out;
+        }
+
+        @keyframes tilt {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-90deg); }
+        }
+
+        /* UI திரைகள் (Landscape-க்கு ஏற்ப அகலமாக) */
         .screen {
             position: fixed;
             top: 0;
@@ -51,7 +87,6 @@
             align-items: center;
             background: rgba(0, 0, 0, 0.85);
             z-index: 10;
-            transition: opacity 0.3s ease;
         }
 
         .hidden {
@@ -61,8 +96,8 @@
         .overlay-content {
             text-align: center;
             width: 90%;
-            max-width: 400px;
-            padding: 30px;
+            max-width: 550px;
+            padding: 20px 30px;
             background: #1e1e1e;
             border-radius: 15px;
             box-shadow: 0 0 25px rgba(255, 60, 0, 0.4);
@@ -70,28 +105,35 @@
         }
 
         .game-title {
-            font-size: 2.5rem;
+            font-size: 2.2rem;
             color: #ff3c00;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             letter-spacing: 3px;
             text-shadow: 0 0 10px rgba(255, 60, 0, 0.7);
         }
 
         h2 {
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             letter-spacing: 2px;
+            font-size: 1.4rem;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
         }
 
         button {
             width: 100%;
-            padding: 15px;
-            margin: 10px 0;
-            font-size: 1.1rem;
+            padding: 12px 15px;
+            margin: 6px 0;
+            font-size: 1rem;
             font-weight: bold;
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            transition: transform 0.1s, background 0.2s;
+            transition: transform 0.1s;
         }
 
         button:active {
@@ -103,79 +145,77 @@
             color: white;
         }
 
-        .btn-primary:hover {
-            background: #e63500;
-        }
-
         .btn-mode {
             background: #007bff;
             color: white;
         }
 
-        .btn-mode:hover {
-            background: #0062cc;
-        }
-
         .btn-secondary {
             background: #444;
             color: #ddd;
-            margin-top: 20px;
+            margin-top: 12px;
+            width: 50%;
         }
 
         .btn-small {
             width: auto;
-            padding: 8px 15px;
-            font-size: 0.9rem;
+            padding: 6px 14px;
+            font-size: 0.85rem;
             background: #ff3c00;
             color: white;
             margin: 0;
         }
 
-        /* Multiplayer Input & Code Display */
+        /* Multiplayer Landscape Layout */
+        .mp-container {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+
         .mp-box {
-            margin: 15px 0;
+            flex: 1;
+            background: #141414;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #333;
         }
 
         .room-code-box {
+            margin-top: 8px;
+            padding: 8px;
             background: #000;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 10px;
+            border-radius: 6px;
             border: 1px dashed #ff3c00;
         }
 
         #generatedCode {
             display: block;
-            font-size: 2rem;
+            font-size: 1.5rem;
             font-weight: bold;
             color: #00ff88;
-            letter-spacing: 5px;
-            margin: 10px 0;
+            letter-spacing: 4px;
         }
 
         #waitingText {
-            font-size: 0.9rem;
+            font-size: 0.8rem;
             color: #aaa;
-        }
-
-        .divider {
-            margin: 15px 0;
-            font-weight: bold;
-            color: #888;
         }
 
         input[type="text"] {
             width: 100%;
-            padding: 12px;
-            font-size: 1.2rem;
+            padding: 10px;
+            font-size: 1rem;
             text-align: center;
             text-transform: uppercase;
-            border-radius: 8px;
+            border-radius: 6px;
             border: 2px solid #555;
-            background: #111;
+            background: #000;
             color: #fff;
-            margin-bottom: 10px;
-            letter-spacing: 3px;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
         }
 
         /* Game HUD */
@@ -184,7 +224,7 @@
             top: 0;
             left: 0;
             width: 100%;
-            padding: 15px 25px;
+            padding: 10px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -197,22 +237,79 @@
         }
 
         .hud-info {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             font-weight: bold;
             text-shadow: 2px 2px 4px #000;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 12px;
+            border-radius: 6px;
+        }
+
+        /* மொபைல் டச் கண்ட்ரோல்கள் (Landscape) */
+        #touchControls {
+            position: fixed;
+            bottom: 15px;
+            left: 0;
+            width: 100%;
+            padding: 0 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 15px;
+            pointer-events: auto;
+        }
+
+        .touch-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: #fff;
+            font-size: 1.4rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .touch-btn:active {
+            background: rgba(255, 60, 0, 0.7);
+            transform: scale(0.92);
+        }
+
+        .pedal-btn {
+            width: 75px;
+            height: 90px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
 
+    <!-- Portrait-இல் திறந்தால் காட்டும் அறிவிப்பு -->
+    <div id="rotateOverlay">
+        <div class="rotate-icon">📱</div>
+        <h2>Please Rotate Your Device</h2>
+        <p>This game is designed for Landscape mode.</p>
+    </div>
+
     <!-- கேம் இயங்கும் மெயின் Canvas -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- 1. முதல் திரை: START ஸ்கிரீன் -->
+    <!-- 1. முதல் திரை: START -->
     <div id="startScreen" class="screen">
         <div class="overlay-content">
             <h1 class="game-title">STREET RACER</h1>
-            <button id="btnStart" class="btn-primary">START</button>
+            <button id="btnStart" class="btn-primary">START GAME</button>
         </div>
     </div>
 
@@ -220,8 +317,10 @@
     <div id="modeScreen" class="screen hidden">
         <div class="overlay-content">
             <h2>SELECT MODE</h2>
-            <button id="btnSinglePlayer" class="btn-mode">SINGLE PLAYER</button>
-            <button id="btnMultiplayer" class="btn-mode">MULTIPLAYER</button>
+            <div class="btn-row">
+                <button id="btnSinglePlayer" class="btn-mode">SINGLE PLAYER</button>
+                <button id="btnMultiplayer" class="btn-mode">MULTIPLAYER</button>
+            </div>
             <button id="btnBackToStart" class="btn-secondary">BACK</button>
         </div>
     </div>
@@ -229,37 +328,45 @@
     <!-- 3. மூன்றாவது திரை: Multiplayer லாபி -->
     <div id="multiplayerScreen" class="screen hidden">
         <div class="overlay-content">
-            <h2>MULTIPLAYER RACE</h2>
-            
-            <div class="mp-box">
-                <button id="btnCreateRoom" class="btn-primary">CREATE ROOM</button>
-                <div id="roomCodeDisplay" class="room-code-box hidden">
-                    <p>Share this code with your friend:</p>
-                    <span id="generatedCode">----</span>
-                    <p id="waitingText">Connecting...</p>
+            <h2>MULTIPLAYER LOBBY</h2>
+            <div class="mp-container">
+                <div class="mp-box">
+                    <button id="btnCreateRoom" class="btn-primary">CREATE ROOM</button>
+                    <div id="roomCodeDisplay" class="room-code-box hidden">
+                        <span id="generatedCode">----</span>
+                        <p id="waitingText">Connecting...</p>
+                    </div>
+                </div>
+
+                <div class="mp-box">
+                    <input type="text" id="inputRoomCode" placeholder="ENTER CODE" maxlength="6" autocomplete="off">
+                    <button id="btnJoinRoom" class="btn-mode">JOIN ROOM</button>
                 </div>
             </div>
-
-            <div class="divider">OR</div>
-
-            <div class="mp-box">
-                <input type="text" id="inputRoomCode" placeholder="ENTER CODE" maxlength="6" autocomplete="off">
-                <button id="btnJoinRoom" class="btn-mode">JOIN ROOM</button>
-            </div>
-
             <button id="btnBackToMode" class="btn-secondary">BACK</button>
         </div>
     </div>
 
-    <!-- 4. கேம் நடக்கும்போது தெரியும் HUD -->
+    <!-- 4. கேம் HUD -->
     <div id="gameHUD" class="hidden">
         <div class="hud-info" id="speedometer">0 KM/H</div>
-        <div class="hud-info" id="modeDisplay">MODE: SINGLE</div>
+        <div class="hud-info" id="modeDisplay">SINGLE PLAYER</div>
         <button id="btnExitGame" class="btn-small">EXIT</button>
     </div>
 
+    <!-- 5. மொபைல் டச் கண்ட்ரோல்கள் (Landscape) -->
+    <div id="touchControls" class="hidden">
+        <div class="control-group">
+            <button id="btnLeft" class="touch-btn">◀</button>
+            <button id="btnRight" class="touch-btn">▶</button>
+        </div>
+        <div class="control-group">
+            <button id="btnBrake" class="touch-btn pedal-btn">BRAKE</button>
+            <button id="btnGas" class="touch-btn pedal-btn" style="background: rgba(0,255,100,0.25);">GAS</button>
+        </div>
+    </div>
+
     <script>
-        // DOM Elements
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -267,6 +374,7 @@
         const modeScreen = document.getElementById('modeScreen');
         const multiplayerScreen = document.getElementById('multiplayerScreen');
         const gameHUD = document.getElementById('gameHUD');
+        const touchControls = document.getElementById('touchControls');
 
         const roomCodeDisplay = document.getElementById('roomCodeDisplay');
         const generatedCode = document.getElementById('generatedCode');
@@ -275,7 +383,6 @@
         const speedometer = document.getElementById('speedometer');
         const modeDisplay = document.getElementById('modeDisplay');
 
-        // Screen Resize
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -283,72 +390,67 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        // திரைகளை மாற்றும் function
         function showScreen(screen) {
             [startScreen, modeScreen, multiplayerScreen].forEach(s => s.classList.add('hidden'));
             if (screen) screen.classList.remove('hidden');
         }
 
-        // Fullscreen செயல்படுத்த
-        function enterFullscreen() {
+        // Fullscreen + Landscape Lock
+        async function enterFullscreenAndLandscape() {
             const elem = document.documentElement;
-            if (elem.requestFullscreen) {
-                elem.requestFullscreen().catch(err => console.log(err));
-            } else if (elem.webkitRequestFullscreen) {
-                elem.webkitRequestFullscreen();
-            } else if (elem.msRequestFullscreen) {
-                elem.msRequestFullscreen();
+            try {
+                if (elem.requestFullscreen) {
+                    await elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) {
+                    await elem.webkitRequestFullscreen();
+                }
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape');
+                }
+            } catch (err) {
+                console.log("Fullscreen/Orientation lock note:", err);
             }
         }
 
-        // Button Click Events
+        // Navigation Buttons
         document.getElementById('btnStart').addEventListener('click', () => {
-            enterFullscreen();
+            enterFullscreenAndLandscape();
             showScreen(modeScreen);
         });
 
-        document.getElementById('btnBackToStart').addEventListener('click', () => {
-            showScreen(startScreen);
-        });
-
-        document.getElementById('btnMultiplayer').addEventListener('click', () => {
-            showScreen(multiplayerScreen);
-        });
-
+        document.getElementById('btnBackToStart').addEventListener('click', () => showScreen(startScreen));
+        document.getElementById('btnMultiplayer').addEventListener('click', () => showScreen(multiplayerScreen));
+        
         document.getElementById('btnBackToMode').addEventListener('click', () => {
             if (peer) { peer.destroy(); peer = null; }
             roomCodeDisplay.classList.add('hidden');
             showScreen(modeScreen);
         });
 
-        document.getElementById('btnSinglePlayer').addEventListener('click', () => {
-            startGame(false);
-        });
+        document.getElementById('btnSinglePlayer').addEventListener('click', () => startGame(false));
 
         document.getElementById('btnExitGame').addEventListener('click', () => {
             isPlaying = false;
             if (peer) { peer.destroy(); peer = null; }
             conn = null;
             gameHUD.classList.add('hidden');
+            touchControls.classList.add('hidden');
             showScreen(modeScreen);
         });
 
-        // === MULTIPLAYER (PeerJS) லாஜிக் ===
+        // === MULTIPLAYER (PeerJS) ===
         let peer = null;
         let conn = null;
         let isMultiplayer = false;
-        const ROOM_PREFIX = "SRGAME-"; // மற்றவர்கள் கோடுடன் மோதாமல் இருக்க
+        const ROOM_PREFIX = "SRLAND-";
 
         function generateCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let code = '';
-            for (let i = 0; i < 5; i++) {
-                code += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
+            for (let i = 0; i < 5; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
             return code;
         }
 
-        // Room Create செய்தல்
         document.getElementById('btnCreateRoom').addEventListener('click', () => {
             const code = generateCode();
             roomCodeDisplay.classList.remove('hidden');
@@ -358,29 +460,19 @@
             if (peer) peer.destroy();
             peer = new Peer(ROOM_PREFIX + code);
 
-            peer.on('open', () => {
-                waitingText.textContent = "Waiting for friend to join...";
-            });
-
+            peer.on('open', () => waitingText.textContent = "Waiting for friend...");
             peer.on('connection', (connection) => {
                 conn = connection;
                 setupConnection();
                 waitingText.textContent = "Friend joined! Starting...";
-                setTimeout(() => startGame(true), 800);
+                setTimeout(() => startGame(true), 700);
             });
-
-            peer.on('error', (err) => {
-                waitingText.textContent = "Error: " + err.type;
-            });
+            peer.on('error', (err) => waitingText.textContent = "Error: " + err.type);
         });
 
-        // Room Join செய்தல்
         document.getElementById('btnJoinRoom').addEventListener('click', () => {
             const code = inputRoomCode.value.trim().toUpperCase();
-            if (code.length < 4) {
-                alert("Please enter a valid room code!");
-                return;
-            }
+            if (code.length < 4) return alert("Enter a valid room code!");
 
             if (peer) peer.destroy();
             peer = new Peer();
@@ -388,19 +480,13 @@
             peer.on('open', () => {
                 conn = peer.connect(ROOM_PREFIX + code);
                 setupConnection();
-                conn.on('open', () => {
-                    startGame(true);
-                });
+                conn.on('open', () => startGame(true));
             });
-
-            peer.on('error', (err) => {
-                alert("Room not found or connection error.");
-            });
+            peer.on('error', () => alert("Room not found!"));
         });
 
         function setupConnection() {
             conn.on('data', (data) => {
-                // நண்பரின் கார் பொசிஷனை அப்டேட் செய்தல்
                 opponentCar.x = data.x * canvas.width;
                 opponentCar.y = data.y * canvas.height;
             });
@@ -412,63 +498,87 @@
             });
         }
 
-        // === கேம் லாஜிக் ===
+        // === CONTROLS (Keyboard + Touch) ===
+        const input = { left: false, right: false, up: false, down: false };
+
+        window.addEventListener('keydown', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = true;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = true;
+        });
+        window.addEventListener('keyup', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = false;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = false;
+        });
+
+        function bindTouch(id, key) {
+            const btn = document.getElementById(id);
+            const start = (e) => { e.preventDefault(); input[key] = true; };
+            const end = (e) => { e.preventDefault(); input[key] = false; };
+            btn.addEventListener('touchstart', start, { passive: false });
+            btn.addEventListener('touchend', end, { passive: false });
+            btn.addEventListener('mousedown', start);
+            btn.addEventListener('mouseup', end);
+            btn.addEventListener('mouseleave', end);
+        }
+        bindTouch('btnLeft', 'left');
+        bindTouch('btnRight', 'right');
+        bindTouch('btnGas', 'up');
+        bindTouch('btnBrake', 'down');
+
+        // === GAME LOOP (Landscape Wide Road) ===
         let isPlaying = false;
         let roadOffset = 0;
 
-        const playerCar = { x: 0, y: 0, width: 45, height: 80, speed: 0, color: '#ff3c00' };
-        const opponentCar = { x: 0, y: 0, width: 45, height: 80, color: '#00aaff' };
-
-        const keys = {};
-        window.addEventListener('keydown', e => keys[e.code] = true);
-        window.addEventListener('keyup', e => keys[e.code] = false);
+        const playerCar = { x: 0, y: 0, width: 46, height: 82, speed: 0, color: '#ff3c00' };
+        const opponentCar = { x: 0, y: 0, width: 46, height: 82, color: '#00aaff' };
 
         function startGame(multiplayer) {
             isMultiplayer = multiplayer;
             isPlaying = true;
             showScreen(null);
             gameHUD.classList.remove('hidden');
-            modeDisplay.textContent = isMultiplayer ? "MODE: MULTIPLAYER" : "MODE: SINGLE";
+            touchControls.classList.remove('hidden');
+            modeDisplay.textContent = isMultiplayer ? "MULTIPLAYER" : "SINGLE PLAYER";
 
-            // கார்களின் ஆரம்ப இடம்
-            playerCar.x = canvas.width / 2 - (isMultiplayer ? 50 : 22);
-            playerCar.y = canvas.height - 150;
+            playerCar.x = canvas.width / 2 - (isMultiplayer ? 65 : 23);
+            playerCar.y = canvas.height - 110;
             playerCar.speed = 0;
 
             opponentCar.x = canvas.width / 2 + 20;
-            opponentCar.y = canvas.height - 150;
+            opponentCar.y = canvas.height - 110;
 
             gameLoop();
         }
 
         function update() {
-            // வேகம் மற்றும் நகர்வு (Arrow Keys அல்லது WASD)
-            if (keys['ArrowUp'] || keys['KeyW']) {
-                playerCar.speed = Math.min(playerCar.speed + 0.3, 12);
-            } else if (keys['ArrowDown'] || keys['KeyS']) {
-                playerCar.speed = Math.max(playerCar.speed - 0.5, 0);
+            if (input.up) {
+                playerCar.speed = Math.min(playerCar.speed + 0.35, 14);
+            } else if (input.down) {
+                playerCar.speed = Math.max(playerCar.speed - 0.6, 0);
             } else {
                 playerCar.speed = Math.max(playerCar.speed - 0.15, 0);
             }
 
-            if (keys['ArrowLeft'] || keys['KeyA']) playerCar.x -= 6;
-            if (keys['ArrowRight'] || keys['KeyD']) playerCar.x += 6;
+            if (input.left) playerCar.x -= 6.5;
+            if (input.right) playerCar.x += 6.5;
 
-            // ரோடு எல்லைக்குள் காரை வைத்திருத்தல்
-            const roadWidth = Math.min(canvas.width * 0.7, 500);
+            // Landscape அகலமான ரோடு எல்லைகள்
+            const roadWidth = Math.min(canvas.width * 0.55, 600);
             const roadLeft = (canvas.width - roadWidth) / 2;
             const roadRight = roadLeft + roadWidth;
 
-            if (playerCar.x < roadLeft + 5) playerCar.x = roadLeft + 5;
-            if (playerCar.x + playerCar.width > roadRight - 5) playerCar.x = roadRight - playerCar.width - 5;
+            if (playerCar.x < roadLeft + 8) playerCar.x = roadLeft + 8;
+            if (playerCar.x + playerCar.width > roadRight - 8) playerCar.x = roadRight - playerCar.width - 8;
 
-            // ரோடு அனிமேஷன்
-            roadOffset += playerCar.speed * 1.5;
+            roadOffset += playerCar.speed * 1.6;
             if (roadOffset > 80) roadOffset = 0;
 
             speedometer.textContent = Math.floor(playerCar.speed * 15) + " KM/H";
 
-            // Multiplayer-இல் நம் டேட்டாவை நண்பருக்கு அனுப்புதல்
             if (isMultiplayer && conn && conn.open) {
                 conn.send({
                     x: playerCar.x / canvas.width,
@@ -485,50 +595,11 @@
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             // ரோடு
-            const roadWidth = Math.min(canvas.width * 0.7, 500);
+            const roadWidth = Math.min(canvas.width * 0.55, 600);
             const roadLeft = (canvas.width - roadWidth) / 2;
-            ctx.fillStyle = '#333';
+            ctx.fillStyle = '#2d2d2d';
             ctx.fillRect(roadLeft, 0, roadWidth, canvas.height);
 
             // ரோடு ஓரக் கோடுகள்
             ctx.fillStyle = '#fff';
-            ctx.fillRect(roadLeft, 0, 8, canvas.height);
-            ctx.fillRect(roadLeft + roadWidth - 8, 0, 8, canvas.height);
-
-            // நடு கோடுகள் (Dashed Lines)
-            ctx.fillStyle = '#ffd600';
-            for (let y = -80; y < canvas.height; y += 80) {
-                ctx.fillRect(canvas.width / 2 - 4, y + roadOffset, 8, 40);
-            }
-
-            // நண்பரின் கார் (Multiplayer-இல் மட்டும்)
-            if (isMultiplayer) {
-                drawCar(opponentCar.x, opponentCar.y, opponentCar.width, opponentCar.height, opponentCar.color);
-            }
-
-            // நம் கார்
-            drawCar(playerCar.x, playerCar.y, playerCar.width, playerCar.height, playerCar.color);
-        }
-
-        function drawCar(x, y, w, h, color) {
-            // கார் பாடி
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.roundRect(x, y, w, h, 8);
-            ctx.fill();
-
-            // கண்ணாடி (Windshield)
-            ctx.fillStyle = '#111';
-            ctx.fillRect(x + 6, y + 18, w - 12, 18);
-            ctx.fillRect(x + 6, y + h - 22, w - 12, 12);
-        }
-
-        function gameLoop() {
-            if (!isPlaying) return;
-            update();
-            draw();
-            requestAnimationFrame(gameLoop);
-        }
-    </script>
-</body>
-</html>
+            ctx.fi
