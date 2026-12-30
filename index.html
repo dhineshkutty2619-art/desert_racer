@@ -1,605 +1,730 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    
-    <!-- Chrome/Safari-இல் App போல Address Bar இல்லாமல் ஓபன் ஆக -->
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#000000">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mountain Rally Racer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      margin: 0;
+      padding: 0;
+    }
 
-    <title>Street Racer - Landscape Multiplayer</title>
-    
-    <!-- மல்டிபிளேயருக்கான இலவச PeerJS லைப்ரரி -->
-    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a2417;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+    }
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
 
-        body, html {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #111;
-            color: #fff;
-            touch-action: none;
-        }
+    /* Overlay Screens */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(20, 28, 18, 0.92), rgba(45, 34, 20, 0.92));
+      z-index: 20;
+      padding: 20px;
+      text-align: center;
+    }
 
-        #gameCanvas {
-            display: block;
-            width: 100vw;
-            height: 100vh;
-            background-color: #2c2c2c;
-        }
+    .hidden {
+      display: none !important;
+    }
 
-        /* போன் Portrait-இல் இருந்தால் எச்சரிக்கை திரை */
-        #rotateOverlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #000;
-            z-index: 100;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            text-align: center;
-            padding: 20px;
-        }
+    h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      letter-spacing: 2px;
+      color: #ffae00;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.8);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
 
-        @media screen and (orientation: portrait) {
-            #rotateOverlay {
-                display: flex;
-            }
-        }
+    .subtitle {
+      font-size: 1rem;
+      color: #d6cbb5;
+      margin-bottom: 30px;
+    }
 
-        .rotate-icon {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            animation: tilt 1.5s infinite ease-in-out;
-        }
+    .btn {
+      background: linear-gradient(180deg, #ff9d00, #d96b00);
+      color: #fff;
+      border: 2px solid #ffe19e;
+      padding: 14px 36px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 8px;
+      min-width: 240px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+      transition: transform 0.1s;
+    }
 
-        @keyframes tilt {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(-90deg); }
-        }
+    .btn:active {
+      transform: scale(0.95);
+    }
 
-        /* UI திரைகள் (Landscape-க்கு ஏற்ப அகலமாக) */
-        .screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.85);
-            z-index: 10;
-        }
+    .btn-secondary {
+      background: linear-gradient(180deg, #3c5935, #22361d);
+      border-color: #82b576;
+    }
 
-        .hidden {
-            display: none !important;
-        }
+    .input-box {
+      padding: 12px 16px;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      border: 2px solid #ffae00;
+      background: #1d1a14;
+      color: #fff;
+      text-align: center;
+      text-transform: uppercase;
+      width: 240px;
+      margin: 10px 0;
+    }
 
-        .overlay-content {
-            text-align: center;
-            width: 90%;
-            max-width: 550px;
-            padding: 20px 30px;
-            background: #1e1e1e;
-            border-radius: 15px;
-            box-shadow: 0 0 25px rgba(255, 60, 0, 0.4);
-            border: 2px solid #ff3c00;
-        }
+    .room-code-display {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #7dff70;
+      letter-spacing: 4px;
+      margin: 10px 0;
+      background: rgba(0,0,0,0.5);
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: 1px dashed #7dff70;
+    }
 
-        .game-title {
-            font-size: 2.2rem;
-            color: #ff3c00;
-            margin-bottom: 20px;
-            letter-spacing: 3px;
-            text-shadow: 0 0 10px rgba(255, 60, 0, 0.7);
-        }
+    /* HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
 
-        h2 {
-            margin-bottom: 15px;
-            letter-spacing: 2px;
-            font-size: 1.4rem;
-        }
+    /* Top Left: Mini-map */
+    #minimapBox {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 130px;
+      height: 130px;
+      background: rgba(15, 22, 14, 0.72);
+      border: 2px solid #ffae00;
+      border-radius: 12px;
+      overflow: hidden;
+    }
 
-        .btn-row {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-        }
+    #minimapCanvas {
+      width: 100%;
+      height: 100%;
+    }
 
-        button {
-            width: 100%;
-            padding: 12px 15px;
-            margin: 6px 0;
-            font-size: 1rem;
-            font-weight: bold;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
+    /* Top Center: Position & Lap */
+    #posBox {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 6px 18px;
+      text-align: center;
+    }
 
-        button:active {
-            transform: scale(0.95);
-        }
+    #positionText {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #ffae00;
+    }
 
-        .btn-primary {
-            background: #ff3c00;
-            color: white;
-        }
+    #lapText {
+      font-size: 0.85rem;
+      color: #eee;
+    }
 
-        .btn-mode {
-            background: #007bff;
-            color: white;
-        }
+    /* Top Right: Speedometer */
+    #speedBox {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 2px solid #ffae00;
+      border-radius: 12px;
+      padding: 10px 18px;
+      min-width: 115px;
+      text-align: right;
+    }
 
-        .btn-secondary {
-            background: #444;
-            color: #ddd;
-            margin-top: 12px;
-            width: 50%;
-        }
+    #speedValue {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #7dff70;
+      line-height: 1;
+    }
 
-        .btn-small {
-            width: auto;
-            padding: 6px 14px;
-            font-size: 0.85rem;
-            background: #ff3c00;
-            color: white;
-            margin: 0;
-        }
+    #speedUnit {
+      font-size: 0.8rem;
+      color: #ccc;
+    }
 
-        /* Multiplayer Landscape Layout */
-        .mp-container {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-            justify-content: space-between;
-            margin: 10px 0;
-        }
+    #steeringAngleText {
+      font-size: 0.72rem;
+      color: #ffce6b;
+      margin-top: 4px;
+    }
 
-        .mp-box {
-            flex: 1;
-            background: #141414;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid #333;
-        }
+    /* Bottom Left: 3-Rotation Steering Wheel */
+    #steeringContainer {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      width: 165px;
+      height: 165px;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .room-code-box {
-            margin-top: 8px;
-            padding: 8px;
-            background: #000;
-            border-radius: 6px;
-            border: 1px dashed #ff3c00;
-        }
+    #steeringWheel {
+      width: 155px;
+      height: 155px;
+      border-radius: 50%;
+      border: 14px solid #2b2b2b;
+      box-shadow: inset 0 0 10px #000, 0 6px 18px rgba(0,0,0,0.7);
+      position: relative;
+      background: radial-gradient(circle, rgba(40,40,40,0.3) 20%, transparent 70%);
+      cursor: grab;
+    }
 
-        #generatedCode {
-            display: block;
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #00ff88;
-            letter-spacing: 4px;
-        }
+    #steeringWheel::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 16px;
+      background: #ff2e2e;
+      border-radius: 3px;
+    }
 
-        #waitingText {
-            font-size: 0.8rem;
-            color: #aaa;
-        }
+    .spoke-h {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: #3d3d3d;
+      transform: translateY(-50%);
+    }
 
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            font-size: 1rem;
-            text-align: center;
-            text-transform: uppercase;
-            border-radius: 6px;
-            border: 2px solid #555;
-            background: #000;
-            color: #fff;
-            margin-bottom: 8px;
-            letter-spacing: 2px;
-        }
+    .spoke-v {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 14px;
+      height: 50%;
+      background: #3d3d3d;
+      transform: translateX(-50%);
+    }
 
-        /* Game HUD */
-        #gameHUD {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            padding: 10px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 5;
-            pointer-events: none;
-        }
+    .wheel-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #1c1c1c;
+      border: 3px solid #ffae00;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: bold;
+      color: #ffae00;
+    }
 
-        #gameHUD button {
-            pointer-events: auto;
-        }
+    /* Bottom Right: Gear Selector + Pedals */
+    #controlsRight {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: auto;
+    }
 
-        .hud-info {
-            font-size: 1.1rem;
-            font-weight: bold;
-            text-shadow: 2px 2px 4px #000;
-            background: rgba(0, 0, 0, 0.5);
-            padding: 5px 12px;
-            border-radius: 6px;
-        }
+    #gearBox {
+      display: flex;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 6px;
+      border-radius: 10px;
+      border: 2px solid #555;
+    }
 
-        /* மொபைல் டச் கண்ட்ரோல்கள் (Landscape) */
-        #touchControls {
-            position: fixed;
-            bottom: 15px;
-            left: 0;
-            width: 100%;
-            padding: 0 25px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            z-index: 6;
-            pointer-events: none;
-        }
+    .gear-btn {
+      width: 44px;
+      height: 40px;
+      border: 2px solid #666;
+      border-radius: 8px;
+      background: #222;
+      color: #ccc;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-        .control-group {
-            display: flex;
-            gap: 15px;
-            pointer-events: auto;
-        }
+    .gear-btn.active {
+      background: #ffae00;
+      color: #111;
+      border-color: #fff;
+      box-shadow: 0 0 10px #ffae00;
+    }
 
-        .touch-btn {
-            width: 65px;
-            height: 65px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid rgba(255, 255, 255, 0.5);
-            color: #fff;
-            font-size: 1.4rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(4px);
-        }
+    #pedalsBox {
+      display: flex;
+      gap: 14px;
+      align-items: flex-end;
+    }
 
-        .touch-btn:active {
-            background: rgba(255, 60, 0, 0.7);
-            transform: scale(0.92);
-        }
+    .pedal {
+      border-radius: 10px;
+      border: 3px solid #aaa;
+      font-weight: bold;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.65);
+      cursor: pointer;
+    }
 
-        .pedal-btn {
-            width: 75px;
-            height: 90px;
-            border-radius: 12px;
-            font-size: 0.9rem;
-            font-weight: bold;
-        }
-    </style>
+    #brakePedal {
+      width: 68px;
+      height: 92px;
+      background: linear-gradient(180deg, #b82525, #691010);
+      font-size: 0.9rem;
+    }
+
+    #gasPedal {
+      width: 72px;
+      height: 122px;
+      background: linear-gradient(180deg, #2d8a3e, #164f21);
+      font-size: 0.95rem;
+    }
+
+    .pedal.pressed {
+      transform: translateY(4px) scale(0.96);
+      filter: brightness(1.3);
+    }
+
+    /* Exit Button */
+    #exitBtn {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: auto;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      border: 1px solid #888;
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
 
-    <!-- Portrait-இல் திறந்தால் காட்டும் அறிவிப்பு -->
-    <div id="rotateOverlay">
-        <div class="rotate-icon">📱</div>
-        <h2>Please Rotate Your Device</h2>
-        <p>This game is designed for Landscape mode.</p>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Start Screen -->
+  <div id="startScreen" class="overlay">
+    <h1>Mountain Rally</h1>
+    <p class="subtitle">Off-Road Dirt & Forest Rally Racing</p>
+    <button class="btn" id="btnStartFull">START</button>
+  </div>
+
+  <!-- Mode Menu -->
+  <div id="menuScreen" class="overlay hidden">
+    <h1>Select Mode</h1>
+    <button class="btn" id="btnSinglePlayer">PLAYER (vs 4 NPCs)</button>
+    <button class="btn btn-secondary" id="btnMultiplayer">MULTIPLAYER</button>
+  </div>
+
+  <!-- Multiplayer Menu -->
+  <div id="multiplayerScreen" class="overlay hidden">
+    <h1>Multiplayer Lobby</h1>
+    <button class="btn" id="btnGenerateRoom">GENERATE ROOM</button>
+    <div id="generatedCodeBox" class="room-code-display hidden"></div>
+    <hr style="width:240px; border-color:rgba(255,255,255,0.2); margin:16px 0;" />
+    <input type="text" id="joinCodeInput" class="input-box" placeholder="ENTER ROOM CODE" maxlength="6" />
+    <button class="btn btn-secondary" id="btnJoinRoom">JOIN ROOM</button>
+    <button class="btn btn-secondary" style="min-width:140px; padding:8px 18px; font-size:0.95rem;" id="btnBackMenu">BACK</button>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="minimapBox">
+      <canvas id="minimapCanvas" width="130" height="130"></canvas>
     </div>
 
-    <!-- கேம் இயங்கும் மெயின் Canvas -->
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- 1. முதல் திரை: START -->
-    <div id="startScreen" class="screen">
-        <div class="overlay-content">
-            <h1 class="game-title">STREET RACER</h1>
-            <button id="btnStart" class="btn-primary">START GAME</button>
-        </div>
+    <div id="posBox">
+      <div id="positionText">1 / 5</div>
+      <div id="lapText">LAP 1 / 3</div>
     </div>
 
-    <!-- 2. இரண்டாவது திரை: Mode தேர்வு -->
-    <div id="modeScreen" class="screen hidden">
-        <div class="overlay-content">
-            <h2>SELECT MODE</h2>
-            <div class="btn-row">
-                <button id="btnSinglePlayer" class="btn-mode">SINGLE PLAYER</button>
-                <button id="btnMultiplayer" class="btn-mode">MULTIPLAYER</button>
-            </div>
-            <button id="btnBackToStart" class="btn-secondary">BACK</button>
-        </div>
+    <div id="speedBox">
+      <div id="speedValue">0</div>
+      <div id="speedUnit">KM/H</div>
+      <div id="steeringAngleText">0° | 0.0T</div>
     </div>
 
-    <!-- 3. மூன்றாவது திரை: Multiplayer லாபி -->
-    <div id="multiplayerScreen" class="screen hidden">
-        <div class="overlay-content">
-            <h2>MULTIPLAYER LOBBY</h2>
-            <div class="mp-container">
-                <div class="mp-box">
-                    <button id="btnCreateRoom" class="btn-primary">CREATE ROOM</button>
-                    <div id="roomCodeDisplay" class="room-code-box hidden">
-                        <span id="generatedCode">----</span>
-                        <p id="waitingText">Connecting...</p>
-                    </div>
-                </div>
-
-                <div class="mp-box">
-                    <input type="text" id="inputRoomCode" placeholder="ENTER CODE" maxlength="6" autocomplete="off">
-                    <button id="btnJoinRoom" class="btn-mode">JOIN ROOM</button>
-                </div>
-            </div>
-            <button id="btnBackToMode" class="btn-secondary">BACK</button>
-        </div>
+    <div id="steeringContainer">
+      <div id="steeringWheel">
+        <div class="spoke-h"></div>
+        <div class="spoke-v"></div>
+        <div class="wheel-hub" id="hubText">0T</div>
+      </div>
     </div>
 
-    <!-- 4. கேம் HUD -->
-    <div id="gameHUD" class="hidden">
-        <div class="hud-info" id="speedometer">0 KM/H</div>
-        <div class="hud-info" id="modeDisplay">SINGLE PLAYER</div>
-        <button id="btnExitGame" class="btn-small">EXIT</button>
+    <div id="controlsRight">
+      <div id="gearBox">
+        <button class="gear-btn active" data-gear="D">D</button>
+        <button class="gear-btn" data-gear="N">N</button>
+        <button class="gear-btn" data-gear="R">R</button>
+      </div>
+      <div id="pedalsBox">
+        <div id="brakePedal" class="pedal">BRAKE</div>
+        <div id="gasPedal" class="pedal">GAS</div>
+      </div>
     </div>
 
-    <!-- 5. மொபைல் டச் கண்ட்ரோல்கள் (Landscape) -->
-    <div id="touchControls" class="hidden">
-        <div class="control-group">
-            <button id="btnLeft" class="touch-btn">◀</button>
-            <button id="btnRight" class="touch-btn">▶</button>
-        </div>
-        <div class="control-group">
-            <button id="btnBrake" class="touch-btn pedal-btn">BRAKE</button>
-            <button id="btnGas" class="touch-btn pedal-btn" style="background: rgba(0,255,100,0.25);">GAS</button>
-        </div>
-    </div>
+    <button id="exitBtn">MENU</button>
+  </div>
 
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimapCanvas');
+    const miniCtx = miniCanvas.getContext('2d');
 
-        const startScreen = document.getElementById('startScreen');
-        const modeScreen = document.getElementById('modeScreen');
-        const multiplayerScreen = document.getElementById('multiplayerScreen');
-        const gameHUD = document.getElementById('gameHUD');
-        const touchControls = document.getElementById('touchControls');
+    const startScreen = document.getElementById('startScreen');
+    const menuScreen = document.getElementById('menuScreen');
+    const multiplayerScreen = document.getElementById('multiplayerScreen');
+    const hud = document.getElementById('hud');
 
-        const roomCodeDisplay = document.getElementById('roomCodeDisplay');
-        const generatedCode = document.getElementById('generatedCode');
-        const waitingText = document.getElementById('waitingText');
-        const inputRoomCode = document.getElementById('inputRoomCode');
-        const speedometer = document.getElementById('speedometer');
-        const modeDisplay = document.getElementById('modeDisplay');
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+    // Fullscreen helper
+    function enterFullscreen() {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
 
-        function showScreen(screen) {
-            [startScreen, modeScreen, multiplayerScreen].forEach(s => s.classList.add('hidden'));
-            if (screen) screen.classList.remove('hidden');
-        }
+    // Track Points (F1-style winding mountain rally loop)
+    const trackPoints = [
+      { x: 0, y: 0 },
+      { x: 650, y: -40 },
+      { x: 1180, y: 240 },
+      { x: 1550, y: 80 },
+      { x: 1950, y: 420 },
+      { x: 1750, y: 1020 },
+      { x: 1220, y: 1180 },
+      { x: 960, y: 820 },
+      { x: 460, y: 1050 },
+      { x: 120, y: 1450 },
+      { x: -580, y: 1380 },
+      { x: -1020, y: 920 },
+      { x: -850, y: 380 },
+      { x: -1250, y: -150 },
+      { x: -720, y: -520 },
+      { x: -280, y: -220 }
+    ];
 
-        // Fullscreen + Landscape Lock
-        async function enterFullscreenAndLandscape() {
-            const elem = document.documentElement;
-            try {
-                if (elem.requestFullscreen) {
-                    await elem.requestFullscreen();
-                } else if (elem.webkitRequestFullscreen) {
-                    await elem.webkitRequestFullscreen();
-                }
-                if (screen.orientation && screen.orientation.lock) {
-                    await screen.orientation.lock('landscape');
-                }
-            } catch (err) {
-                console.log("Fullscreen/Orientation lock note:", err);
-            }
-        }
+    const roadWidth = 220;
+    const totalLaps = 3;
 
-        // Navigation Buttons
-        document.getElementById('btnStart').addEventListener('click', () => {
-            enterFullscreenAndLandscape();
-            showScreen(modeScreen);
+    // Generate trees, rocks & bushes safely outside track
+    const scenery = [];
+    function distToTrack(px, py) {
+      let minDist = Infinity;
+      for (let i = 0; i < trackPoints.length; i++) {
+        const a = trackPoints[i];
+        const b = trackPoints[(i + 1) % trackPoints.length];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy)));
+        const cx = a.x + t * dx;
+        const cy = a.y + t * dy;
+        const d = Math.hypot(px - cx, py - cy);
+        if (d < minDist) minDist = d;
+      }
+      return minDist;
+    }
+
+    for (let i = 0; i < 420; i++) {
+      const x = -1900 + Math.random() * 4400;
+      const y = -1100 + Math.random() * 3100;
+      const d = distToTrack(x, y);
+      if (d > roadWidth * 0.85) {
+        const type = Math.random() < 0.7 ? 'tree' : (Math.random() < 0.5 ? 'rock' : 'bush');
+        scenery.push({
+          x, y, type,
+          size: type === 'tree' ? 28 + Math.random() * 26 : 16 + Math.random() * 20,
+          color: type === 'tree'
+            ? (Math.random() < 0.5 ? '#264d21' : '#336129')
+            : (type === 'rock' ? '#7a756b' : '#4a6b31')
         });
+      }
+    }
 
-        document.getElementById('btnBackToStart').addEventListener('click', () => showScreen(startScreen));
-        document.getElementById('btnMultiplayer').addEventListener('click', () => showScreen(multiplayerScreen));
-        
-        document.getElementById('btnBackToMode').addEventListener('click', () => {
-            if (peer) { peer.destroy(); peer = null; }
-            roomCodeDisplay.classList.add('hidden');
-            showScreen(modeScreen);
+    // Cars setup (1 Player + 4 NPCs = 5 total)
+    let cars = [];
+    let gameRunning = false;
+    let currentGear = 'D';
+    let gasPressed = false;
+    let brakePressed = false;
+
+    // 3 full rotations each side = +/- 1080 degrees
+    const MAX_STEER_DEG = 1080;
+    let steeringDeg = 0;
+    let isDraggingWheel = false;
+    let lastTouchAngle = 0;
+
+    function createCars() {
+      const colors = ['#ff3b30', '#007aff', '#ffd60a', '#af52de', '#34c759'];
+      const names = ['YOU', 'NPC 1', 'NPC 2', 'NPC 3', 'NPC 4'];
+      cars = [];
+      for (let i = 0; i < 5; i++) {
+        cars.push({
+          id: i,
+          name: names[i],
+          isPlayer: i === 0,
+          x: -30 - i * 48,
+          y: (i % 2 === 0 ? -36 : 36),
+          angle: 0,
+          speed: 0,
+          color: colors[i],
+          wpIndex: 1,
+          lap: 1,
+          progress: 0,
+          npcSpeedFactor: 0.76 + Math.random() * 0.22
         });
+      }
+    }
 
-        document.getElementById('btnSinglePlayer').addEventListener('click', () => startGame(false));
+    // UI Buttons
+    document.getElementById('btnStartFull').addEventListener('click', () => {
+      enterFullscreen();
+      startScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+    });
 
-        document.getElementById('btnExitGame').addEventListener('click', () => {
-            isPlaying = false;
-            if (peer) { peer.destroy(); peer = null; }
-            conn = null;
-            gameHUD.classList.add('hidden');
-            touchControls.classList.add('hidden');
-            showScreen(modeScreen);
-        });
+    document.getElementById('btnSinglePlayer').addEventListener('click', () => {
+      menuScreen.classList.add('hidden');
+      startRace();
+    });
 
-        // === MULTIPLAYER (PeerJS) ===
-        let peer = null;
-        let conn = null;
-        let isMultiplayer = false;
-        const ROOM_PREFIX = "SRLAND-";
+    document.getElementById('btnMultiplayer').addEventListener('click', () => {
+      menuScreen.classList.add('hidden');
+      multiplayerScreen.classList.remove('hidden');
+    });
 
-        function generateCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let code = '';
-            for (let i = 0; i < 5; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
-            return code;
+    document.getElementById('btnBackMenu').addEventListener('click', () => {
+      multiplayerScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('btnGenerateRoom').addEventListener('click', () => {
+      const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const box = document.getElementById('generatedCodeBox');
+      box.textContent = code;
+      box.classList.remove('hidden');
+      setTimeout(() => {
+        multiplayerScreen.classList.add('hidden');
+        startRace();
+      }, 900);
+    });
+
+    document.getElementById('btnJoinRoom').addEventListener('click', () => {
+      const val = document.getElementById('joinCodeInput').value.trim();
+      if (val.length >= 3) {
+        multiplayerScreen.classList.add('hidden');
+        startRace();
+      } else {
+        alert('Please enter a valid room code!');
+      }
+    });
+
+    document.getElementById('exitBtn').addEventListener('click', () => {
+      gameRunning = false;
+      hud.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+    });
+
+    // Gear selector
+    document.querySelectorAll('.gear-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.gear-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentGear = btn.dataset.gear;
+      });
+    });
+
+    // Pedals (Touch & Mouse)
+    const gasPedal = document.getElementById('gasPedal');
+    const brakePedal = document.getElementById('brakePedal');
+
+    const bindPedal = (el, onChange) => {
+      const down = (e) => { e.preventDefault(); el.classList.add('pressed'); onChange(true); };
+      const up = (e) => { e.preventDefault(); el.classList.remove('pressed'); onChange(false); };
+      el.addEventListener('touchstart', down);
+      el.addEventListener('touchend', up);
+      el.addEventListener('touchcancel', up);
+      el.addEventListener('mousedown', down);
+      window.addEventListener('mouseup', up);
+    };
+
+    bindPedal(gasPedal, v => gasPressed = v);
+    bindPedal(brakePedal, v => brakePressed = v);
+
+    // Steering Wheel (3 full rotations left/right)
+    const wheel = document.getElementById('steeringWheel');
+    const hubText = document.getElementById('hubText');
+
+    function getPointerAngle(e) {
+      const rect = wheel.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const pt = e.touches ? e.touches[0] : e;
+      return Math.atan2(pt.clientY - cy, pt.clientX - cx) * (180 / Math.PI);
+    }
+
+    function startWheelDrag(e) {
+      e.preventDefault();
+      isDraggingWheel = true;
+      lastTouchAngle = getPointerAngle(e);
+    }
+
+    function moveWheelDrag(e) {
+      if (!isDraggingWheel) return;
+      e.preventDefault();
+      const angle = getPointerAngle(e);
+      let delta = angle - lastTouchAngle;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      steeringDeg = Math.max(-MAX_STEER_DEG, Math.min(MAX_STEER_DEG, steeringDeg + delta));
+      lastTouchAngle = angle;
+      updateWheelUI();
+    }
+
+    function endWheelDrag() {
+      isDraggingWheel = false;
+    }
+
+    function updateWheelUI() {
+      wheel.style.transform = `rotate(${steeringDeg}deg)`;
+      const turns = (steeringDeg / 360).toFixed(1);
+      hubText.textContent = `${turns}T`;
+      document.getElementById('steeringAngleText').textContent = `${Math.round(steeringDeg)}° | ${turns}T`;
+    }
+
+    wheel.addEventListener('touchstart', startWheelDrag);
+    window.addEventListener('touchmove', moveWheelDrag, { passive: false });
+    window.addEventListener('touchend', endWheelDrag);
+    wheel.addEventListener('mousedown', startWheelDrag);
+    window.addEventListener('mousemove', moveWheelDrag);
+    window.addEventListener('mouseup', endWheelDrag);
+
+    // Keyboard support for PC testing
+    const keys = {};
+    window.addEventListener('keydown', e => keys[e.code] = true);
+    window.addEventListener('keyup', e => keys[e.code] = false);
+
+    function startRace() {
+      createCars();
+      steeringDeg = 0;
+      updateWheelUI();
+      hud.classList.remove('hidden');
+      gameRunning = true;
+      requestAnimationFrame(loop);
+    }
+
+    function update() {
+      const player = cars[0];
+
+      // Keyboard input fallback
+      const gas = gasPressed || keys['ArrowUp'] || keys['KeyW'];
+      const brake = brakePressed || keys['ArrowDown'] || keys['KeyS'];
+      if (keys['ArrowLeft'] || keys['KeyA']) {
+        steeringDeg = Math.max(-MAX_STEER_DEG, steeringDeg - 28);
+        updateWheelUI();
+      } else if (keys['ArrowRight'] || keys['KeyD']) {
+        steeringDeg = Math.min(MAX_STEER_DEG, steeringDeg + 28);
+        updateWheelUI();
+      } else if (!isDraggingWheel) {
+        // Gentle auto-center when moving
+        if (Math.abs(player.speed) > 0.5) {
+          steeringDeg *= 0.94;
+          if (Math.abs(steeringDeg) < 2) steeringDeg = 0;
+          updateWheelUI();
         }
+      }
 
-        document.getElementById('btnCreateRoom').addEventListener('click', () => {
-            const code = generateCode();
-            roomCodeDisplay.classList.remove('hidden');
-            generatedCode.textContent = code;
-            waitingText.textContent = "Creating room...";
+      // Player physics
+      const maxSpeed = 12.5;
+      const onDirt = distToTrack(player.x, player.y) > roadWidth * 0.52;
+      const friction = onDirt ? 0.955 : 0.985;
 
-            if (peer) peer.destroy();
-            peer = new Peer(ROOM_PREFIX + code);
+      if (currentGear === 'D' && gas) {
+        player.speed += onDirt ? 0.14 : 0.22;
+      } else if (currentGear === 'R' && gas) {
+        player.speed -= 0.14;
+      }
 
-            peer.on('open', () => waitingText.textContent = "Waiting for friend...");
-            peer.on('connection', (connection) => {
-                conn = connection;
-                setupConnection();
-                waitingText.textContent = "Friend joined! Starting...";
-                setTimeout(() => startGame(true), 700);
-            });
-            peer.on('error', (err) => waitingText.textContent = "Error: " + err.type);
-        });
+      if (brake) {
+        if (player.speed > 0.2) player.speed -= 0.35;
+        else if (player.speed < -0.2) player.speed += 0.35;
+        else player.speed = 0;
+      }
 
-        document.getElementById('btnJoinRoom').addEventListener('click', () => {
-            const code = inputRoomCode.value.trim().toUpperCase();
-            if (code.length < 4) return alert("Enter a valid room code!");
+      player.speed *= friction;
+      player.speed = Math.max(-4.5, Math.min(maxSpeed, player.speed));
 
-            if (peer) peer.destroy();
-            peer = new Peer();
-
-            peer.on('open', () => {
-                conn = peer.connect(ROOM_PREFIX + code);
-                setupConnection();
-                conn.on('open', () => startGame(true));
-            });
-            peer.on('error', () => alert("Room not found!"));
-        });
-
-        function setupConnection() {
-            conn.on('data', (data) => {
-                opponentCar.x = data.x * canvas.width;
-                opponentCar.y = data.y * canvas.height;
-            });
-            conn.on('close', () => {
-                if (isPlaying) {
-                    alert("Opponent disconnected!");
-                    document.getElementById('btnExitGame').click();
-                }
-            });
-        }
-
-        // === CONTROLS (Keyboard + Touch) ===
-        const input = { left: false, right: false, up: false, down: false };
-
-        window.addEventListener('keydown', e => {
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
-            if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = true;
-            if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = true;
-        });
-        window.addEventListener('keyup', e => {
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
-            if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = false;
-            if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = false;
-        });
-
-        function bindTouch(id, key) {
-            const btn = document.getElementById(id);
-            const start = (e) => { e.preventDefault(); input[key] = true; };
-            const end = (e) => { e.preventDefault(); input[key] = false; };
-            btn.addEventListener('touchstart', start, { passive: false });
-            btn.addEventListener('touchend', end, { passive: false });
-            btn.addEventListener('mousedown', start);
-            btn.addEventListener('mouseup', end);
-            btn.addEventListener('mouseleave', end);
-        }
-        bindTouch('btnLeft', 'left');
-        bindTouch('btnRight', 'right');
-        bindTouch('btnGas', 'up');
-        bindTouch('btnBrake', 'down');
-
-        // === GAME LOOP (Landscape Wide Road) ===
-        let isPlaying = false;
-        let roadOffset = 0;
-
-        const playerCar = { x: 0, y: 0, width: 46, height: 82, speed: 0, color: '#ff3c00' };
-        const opponentCar = { x: 0, y: 0, width: 46, height: 82, color: '#00aaff' };
-
-        function startGame(multiplayer) {
-            isMultiplayer = multiplayer;
-            isPlaying = true;
-            showScreen(null);
-            gameHUD.classList.remove('hidden');
-            touchControls.classList.remove('hidden');
-            modeDisplay.textContent = isMultiplayer ? "MULTIPLAYER" : "SINGLE PLAYER";
-
-            playerCar.x = canvas.width / 2 - (isMultiplayer ? 65 : 23);
-            playerCar.y = canvas.height - 110;
-            playerCar.speed = 0;
-
-            opponentCar.x = canvas.width / 2 + 20;
-            opponentCar.y = canvas.height - 110;
-
-            gameLoop();
-        }
-
-        function update() {
-            if (input.up) {
-                playerCar.speed = Math.min(playerCar.speed + 0.35, 14);
-            } else if (input.down) {
-                playerCar.speed = Math.max(playerCar.speed - 0.6, 0);
-            } else {
-                playerCar.speed = Math.max(playerCar.speed - 0.15, 0);
-            }
-
-            if (input.left) playerCar.x -= 6.5;
-            if (input.right) playerCar.x += 6.5;
-
-            // Landscape அகலமான ரோடு எல்லைகள்
-            const roadWidth = Math.min(canvas.width * 0.55, 600);
-            const roadLeft = (canvas.width - roadWidth) / 2;
-            const roadRight = roadLeft + roadWidth;
-
-            if (playerCar.x < roadLeft + 8) playerCar.x = roadLeft + 8;
-            if (playerCar.x + playerCar.width > roadRight - 8) playerCar.x = roadRight - playerCar.width - 8;
-
-            roadOffset += playerCar.speed * 1.6;
-            if (roadOffset > 80) roadOffset = 0;
-
-            speedometer.textContent = Math.floor(playerCar.speed * 15) + " KM/H";
-
-            if (isMultiplayer && conn && conn.open) {
-                conn.send({
-                    x: playerCar.x / canvas.width,
-                    y: playerCar.y / canvas.height
-                });
-            }
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // புல்வெளி (Grass)
-            ctx.fillStyle = '#1b5e20';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // ரோடு
-            const roadWidth = Math.min(canvas.width * 0.55, 600);
-            const roadLeft = (canvas.width - roadWidth) / 2;
-            ctx.fillStyle = '#2d2d2d';
-            ctx.fillRect(roadLeft, 0, roadWidth, canvas.height);
-
-            // ரோடு ஓரக் கோடுகள்
-            ctx.fillStyle = '#fff';
-            ctx.fi
+      // Proportional steering tied directly to wheel rotation (-3 to +3 turns)
+      const steerRatio = steeringDeg / MAX_STEER_DEG; // -1 to 1
+      if (Math.abs(player.speed) > 0.15) {
+        const dir = player.speed >=
