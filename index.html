@@ -14,8 +14,8 @@ canvas{display:block;position:fixed;inset:0}
 #hud{display:none}#map{position:fixed;top:4px;left:calc(50% - 55px);background:#0006;border-radius:10px}
 #lap{position:fixed;top:118px;left:0;right:0;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 3px #000}
 #tach{position:fixed;top:6px;left:env(safe-area-inset-left,6px)}
-#wheel{position:fixed;left:24px;bottom:14px;width:130px;height:130px;border-radius:50%;border:16px solid #222;box-sizing:border-box;box-shadow:0 0 0 2px #fff;background:linear-gradient(#0000 44%,#ddd 44% 56%,#0000 56%);transition:transform .15s}
-#wheel:after{content:"";position:absolute;left:44px;top:-16px;width:10px;height:16px;background:#f80}
+#wheel{position:fixed;left:14px;bottom:8px;width:min(60vh,260px);height:min(60vh,260px);border-radius:50%;touch-action:none;user-select:none}
+#wheel svg{width:100%;height:100%;pointer-events:none;display:block}
 .g{width:46px;height:42px;right:12px}.on{background:#f80}
 #start{position:fixed;inset:0;margin:auto;width:200px;height:64px;font-size:22px;z-index:3}
 #rot{display:none;position:fixed;inset:0;background:#123;color:#fff;place-items:center;font-size:22px;z-index:4}
@@ -24,7 +24,7 @@ canvas{display:block;position:fixed;inset:0}
 <div id="hud"></div><div id="msg"></div>
 <canvas id="map" width="110" height="110" style="inset:4px auto auto calc(50% - 55px)"></canvas><div id="lap"></div>
 <canvas id="tach" width="120" height="100" style="inset:6px auto auto 8px"></canvas>
-<div id="wheel"></div>
+<div id="wheel"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#1d1d1f" stroke-width="22"/><circle cx="100" cy="100" r="88" fill="none" stroke="#38383b" stroke-width="22" stroke-dasharray="70 68.2" stroke-dashoffset="-103.6"/><circle cx="100" cy="100" r="97" fill="none" stroke="#777" stroke-width="1"/><path d="M20 74Q60 66 100 66T180 74L180 108Q150 112 134 132L124 184H76L66 132Q50 112 20 108Z" fill="#232325"/><path d="M42 110Q62 116 70 136L79 183H121L130 136Q138 116 158 110L140 110Q122 116 116 140L112 168H88L84 140Q78 116 60 110Z" fill="#b9bcc2"/><rect x="24" y="76" width="38" height="30" rx="7" fill="#0b0b0c" stroke="#666"/><path d="M24 91h38M43 76v30" stroke="#555"/><rect x="138" y="76" width="38" height="30" rx="7" fill="#0b0b0c" stroke="#666"/><path d="M138 91h38M157 76v30" stroke="#555"/><path d="M64 74Q100 66 136 74Q140 110 120 138Q100 148 80 138Q60 110 64 74Z" fill="#2c2c2f" stroke="#555"/><circle cx="100" cy="102" r="13" fill="none" stroke="#ccc" stroke-width="3"/><rect x="95" y="1" width="10" height="22" rx="2" fill="#f80"/></svg></div>
 <button class="b" data-k="d" style="right:100px;bottom:14px;width:80px;height:66px">BRAKE</button>
 <button class="b" data-k="u" style="right:14px;bottom:14px;width:70px;height:110px">GAS</button>
 <button class="b g on" style="top:52px">D</button><button class="b g" style="top:98px">R</button><button class="b g" style="top:144px">L</button>
@@ -116,9 +116,11 @@ for(const x of[-.7,.7]){box(.4,.22,.1,'#f33',x,1.05,-2.12);box(.4,.22,.1,'#ffd',
 box(2.4,.3,.3,'#111',0,.7,-2.15);box(.04,1.4,.04,'#111',.6,2.7,-.8);
 const num=document.createElement('canvas');num.width=128;num.height=80;const nc=num.getContext('2d');nc.fillStyle='#fff';nc.fillRect(0,0,128,80);nc.fillStyle='#111';nc.font='bold 56px sans-serif';nc.fillText('56',32,60);
 const pl=new T.Mesh(new T.PlaneGeometry(.8,.5),new T.MeshBasicMaterial({map:new T.CanvasTexture(num)}));pl.position.set(0,1.05,-2.17);pl.rotation.y=Math.PI;body.add(pl);
-const wg=new T.CylinderGeometry(.56,.56,.5,18);wg.rotateZ(Math.PI/2);
+const wg=new T.CylinderGeometry(.52,.52,.72,24);wg.rotateZ(Math.PI/2);
+const lg=new T.BoxGeometry(.34,.08,.14),lm=new T.MeshStandardMaterial({color:'#1c1c1c',roughness:1});
 const wheels=[[-1.15,1.4],[1.15,1.4],[-1.15,-1.4],[1.15,-1.4]].map(([x,z])=>{const p=new T.Group();p.position.set(x,.56,z);car.add(p);
-const w=mesh(wg,'#111',0,0,0,p,1);mesh(new T.BoxGeometry(.54,.7,.15),'#999',0,0,0,w,.3,.8);return{p,w,front:z>0}});
+const w=mesh(wg,'#111',0,0,0,p,1);mesh(new T.BoxGeometry(.76,.7,.15),'#999',0,0,0,w,.3,.8);
+const tr=new T.InstancedMesh(lg,lm,28),o=new T.Object3D();for(let i=0;i<28;i++){const t=i*Math.PI/7;o.position.set(i<14?-.19:.19,Math.cos(t+(i<14?0:Math.PI/14))*.54,Math.sin(t+(i<14?0:Math.PI/14))*.54);o.rotation.x=t+(i<14?0:Math.PI/14);o.updateMatrix();tr.setMatrixAt(i,o.matrix)}tr.castShadow=true;w.add(tr);return{p,w,front:z>0}});
 ao(3.6,5.6,0,.12,0,car);
 
 // snow particles
@@ -131,12 +133,13 @@ const K={},keys={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:
 onkeydown=e=>{if(keys[e.code]){K[keys[e.code]]=1;e.preventDefault()}if(e.code=='KeyR')reset()};onkeyup=e=>{K[keys[e.code]]=0};
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=()=>K[b.dataset.k]=1;b.onpointerup=b.onpointercancel=b.onpointerleave=()=>K[b.dataset.k]=0;b.oncontextmenu=e=>e.preventDefault()});
 
-let gear='D',notch=0,sx=null,ac,osc,vol;
+let gear='D',wa=0,pa=null,ac,osc,vol;
 const $=id=>document.getElementById(id),wheelEl=$('wheel');
-const turn=n=>{notch=n;wheelEl.style.transform=`rotate(${n*45}deg)`};
-wheelEl.onpointerdown=e=>{sx=e.clientX;wheelEl.setPointerCapture(e.pointerId)};
-wheelEl.onpointermove=e=>{if(sx===null)return;const d=e.clientX-sx,m=Math.abs(d);turn(Math.sign(d)*(m>55?2:m>14?1:0))};
-wheelEl.onpointerup=wheelEl.onpointercancel=()=>{sx=null;turn(0)};
+const turn=d=>{wa=Math.max(-1080,Math.min(1080,d));wheelEl.style.transform=`rotate(${wa}deg)`};
+const ang=e=>{const r=wheelEl.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+wheelEl.onpointerdown=e=>{e.preventDefault();pa=ang(e);wheelEl.setPointerCapture(e.pointerId)};
+wheelEl.onpointermove=e=>{if(pa===null)return;const n=ang(e);turn(wa+((n-pa+540)%360-180));pa=n};
+wheelEl.onpointerup=wheelEl.onpointercancel=()=>{pa=null};
 const gears=[...document.querySelectorAll('.g')];
 function setGear(g){gear=g;gears.forEach(b=>b.classList.toggle('on',b.textContent==g))}
 gears.forEach(b=>b.onclick=()=>{const g=b.textContent;if((g=='R'||gear=='R')&&vl.length()>1.5)return;setGear(g)});
@@ -163,20 +166,22 @@ let last=performance.now();
 function step(dt){
 const p=car.position,[d,k]=near(p.x,p.z),off=d>W,u=((p.x-P[k].x)*-curve.getTangentAt(k/N).z+(p.z-P[k].z)*curve.getTangentAt(k/N).x)/(2*W)+.5,onIce=!off&&ice(u,(k/N*len/16)%1);
 const f=V(Math.sin(head),0,Math.cos(head)),side=V(f.z,0,-f.x);let a=vl.dot(f),s=vl.dot(side);
-const inp=done?{d:1}:K,low=gear=='L',dir=gear=='R'?-1:1,mu=onIce?.25:off?(low?1:.45):.8;
+const inp=done?{d:1}:K,low=gear=='L',dir=gear=='R'?-1:1,mu=onIce?.7:off?(low?1.2:.9):1.2;
  if(inp.u){go=true;if(!done)msg.textContent='';a+=dir*(low?14:Math.min(16,mu*20))*dt*Math.max(0,1-Math.abs(a)/(low?17:dir<0?9:50))}
 if(inp.d)a-=Math.sign(a)*Math.min(Math.abs(a),mu*28*dt);
 a-=a*(off&&!low?1:.08)*dt+a*Math.abs(a)*.003*dt;
-const grip=(inp.h?.2:1)*mu*14*dt;s-=Math.sign(s)*Math.min(Math.abs(s),grip);
+const grip=(inp.h?.2:1)*mu*40*dt;s-=Math.sign(s)*Math.min(Math.abs(s),grip);
 vl.copy(f).multiplyScalar(a).addScaledVector(side,s);
 if(!off){}else{const gx=height(p.x+1,p.z)-height(p.x-1,p.z),gz=height(p.x,p.z+1)-height(p.x,p.z-1);vl.x-=gx*4.9*dt;vl.z-=gz*4.9*dt}
-steer+=(-(K.l?-2:K.r?2:notch)*.262/(1+Math.abs(a)*.02)-steer)*Math.min(1,8*dt);
-const yaw=Math.max(-mu*2.6,Math.min(mu*2.6,a*Math.tan(steer)/2.8));head+=yaw*(inp.h?1.6:1)*dt;
+if(pa===null&&wa)turn(Math.abs(wa)<.5?0:wa*Math.exp(-6*dt));
+const lock=K.l?-1:K.r?1:wa/1080;
+steer+=(-lock*.524/(1+Math.abs(a)*.02)-steer)*Math.min(1,8*dt);
+const ym=Math.min(mu*2.6,inp.h?9:mu*38/Math.max(1,Math.abs(a))),yaw=Math.max(-ym,Math.min(ym,a*Math.tan(steer)/2.8));head+=yaw*(inp.h?1.6:1)*dt;
 p.addScaledVector(vl,dt);p.y=height(p.x,p.z);
 for(const[x,z]of trees){const dx=p.x-x,dz=p.z-z,r=Math.hypot(dx,dz);if(r<2.2&&r>0){p.x=x+dx/r*2.2;p.z=z+dz/r*2.2;const n=V(dx/r,0,dz/r),into=vl.dot(n);if(into<0)vl.addScaledVector(n,-1.3*into)}}
 if(Math.hypot(p.x-L.x,p.z-L.z)<L.r+1){p.copy(P[k]);vl.set(0,0,0)}
 body.rotation.z+=(yaw*a*.004-body.rotation.z)*.1;body.rotation.x+=((inp.d&&a>2?.04:inp.u?-.025:0)-body.rotation.x)*.1;
-car.rotation.y=head;for(const w of wheels){w.w.rotation.x+=a*dt/.56;if(w.front)w.p.rotation.y=-(K.l?-2:K.r?2:notch)*.262}
+car.rotation.y=head;for(const w of wheels){w.w.rotation.x+=a*dt/.56;if(w.front)w.p.rotation.y=-lock*.524}
 for(const o of foes){if(go)o.d+=o.v*dt;const q=(o.d/len)%1,c=curve.getPointAt(q),t=curve.getTangentAt(q),lane=o.v%4-1.5;
 o.g.position.set(c.x+t.z*lane*2.5,0,c.z-t.x*lane*2.5);o.g.rotation.y=Math.atan2(t.x,t.z);
 const dx=p.x-o.g.position.x,dz=p.z-o.g.position.z,r=Math.hypot(dx,dz);if(r<3&&r>0){p.x+=dx/r*(3-r);p.z+=dz/r*(3-r);vl.multiplyScalar(.9)}}
