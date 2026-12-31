@@ -20,8 +20,9 @@ canvas{display:block;position:fixed;inset:0}
 #start{position:fixed;inset:0;margin:auto;width:200px;height:64px;font-size:22px;z-index:3}
 #rot{display:none;position:fixed;inset:0;background:#123;color:#fff;place-items:center;font-size:22px;z-index:4}
 @media(orientation:portrait){#rot{display:grid}}
+body:not(.play)>*:not(#start):not(#rot){visibility:hidden}
 </style></head><body>
-<div id="ver" style="position:fixed;left:50%;bottom:2px;transform:translateX(-50%);z-index:6;color:#fff;font:11px sans-serif;text-shadow:0 1px 2px #000;pointer-events:none">v4 loading…</div><div id="hud"></div><div id="msg"></div>
+<div id="hud"></div><div id="msg"></div>
 <canvas id="map" width="110" height="110" style="inset:4px auto auto calc(50% - 55px)"></canvas><div id="lap"></div>
 <canvas id="tach" width="120" height="100" style="inset:6px auto auto 8px"></canvas>
 <div id="wheel"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#1d1d1f" stroke-width="22"/><circle cx="100" cy="100" r="88" fill="none" stroke="#38383b" stroke-width="22" stroke-dasharray="70 68.2" stroke-dashoffset="-103.6"/><circle cx="100" cy="100" r="97" fill="none" stroke="#777" stroke-width="1"/><path d="M20 74Q60 66 100 66T180 74L180 108Q150 112 134 132L124 184H76L66 132Q50 112 20 108Z" fill="#232325"/><path d="M42 110Q62 116 70 136L79 183H121L130 136Q138 116 158 110L140 110Q122 116 116 140L112 168H88L84 140Q78 116 60 110Z" fill="#b9bcc2"/><rect x="24" y="76" width="38" height="30" rx="7" fill="#0b0b0c" stroke="#666"/><path d="M24 91h38M43 76v30" stroke="#555"/><rect x="138" y="76" width="38" height="30" rx="7" fill="#0b0b0c" stroke="#666"/><path d="M138 91h38M157 76v30" stroke="#555"/><path d="M64 74Q100 66 136 74Q140 110 120 138Q100 148 80 138Q60 110 64 74Z" fill="#2c2c2f" stroke="#555"/><circle cx="100" cy="102" r="13" fill="none" stroke="#ccc" stroke-width="3"/><rect x="95" y="1" width="10" height="22" rx="2" fill="#f80"/></svg></div>
@@ -29,8 +30,8 @@ canvas{display:block;position:fixed;inset:0}
 <button class="b" data-k="u" style="right:14px;bottom:14px;width:70px;height:110px">GAS</button>
 <button class="b g on" style="top:52px">D</button><button class="b g" style="top:98px">R</button><button class="b g" style="top:144px">L</button>
 <button class="b" id="re" style="right:12px;top:6px;width:46px;height:40px">↻</button>
-<button class="b" id="start">START</button><div id="rot">↻ போனை திருப்புங்க (landscape)</div>
-<script>addEventListener('error',e=>{const m=document.getElementById('msg');m.style.cssText+=';z-index:5;font-size:14px;background:#900';m.textContent='Error: '+(e.message||'file load failed')+' (line '+(e.lineno||0)+')'},true)</script>
+<button class="b" id="start">LOADING…</button><div id="rot">↻ போனை திருப்புங்க (landscape)</div>
+<script>addEventListener('error',e=>{const m=document.getElementById('msg');m.style.cssText+=';visibility:visible;z-index:5;font-size:14px;background:#900';m.textContent='Error: '+(e.message||'file load failed')+' (line '+(e.lineno||0)+')'},true)</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>
@@ -185,7 +186,7 @@ const gears=[...document.querySelectorAll('.g')];
 function setGear(g){gear=g;gears.forEach(b=>b.classList.toggle('on',b.textContent==g))}
 gears.forEach(b=>b.onclick=()=>{const g=b.textContent;if((g=='R'||gear=='R')&&vl.length()>1.5)return;setGear(g)});
 $('re').onclick=()=>reset();
-$('start').onclick=async()=>{$('start').style.display='none';
+$('start').onclick=async()=>{document.body.classList.add('play');$('start').style.display='none';
 try{initSound()}catch(e){}
 try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}};
 const prof=(pts,w,c,g,r,m)=>{const h=new T.Shape();pts.forEach(([z,y],i)=>h[i?'lineTo':'moveTo'](z,y));
@@ -198,4 +199,5 @@ prof([[-.92,1.97],[.32,1.97],[.2,2.08],[-.82,2.08]],1.74,c,g,.3,.5);
 for(const z of[-2.15,2.15])mesh(new T.BoxGeometry(2.25,.3,.25),'#151515',0,.7,z,g);
 mesh(new T.BoxGeometry(2.1,.1,.4),c,0,1.75,-2,g);
 for(const x of[-.65,.65]){for(const[z,col]of[[2.17,'#fff6c8'],[-2.14,'#ff2222']])mesh(new T.BoxGeometry(.4,.18,.08),col,x,1.05,z,g).material.emissive.set(col);mesh(new T.BoxGeometry(.08,.4,.08),'#111',x,1.55,-2,g)}
-const wh=[];for(const x of[-1.1,1.1])for(const z of[-1.4,1.4]){const w=mesh(tyre,'#111',x,.5,z,g,1);mesh(hubG,'#bbb',0,0,0,
+const wh=[];for(const x of[-1.1,1.1])for(const z of[-1.4,1.4]){const w=mesh(tyre,'#111',x,.5,z,g,1);mesh(hubG,'#bbb',0,0,0,w,.3,.8);wh.push(w);mesh(arch,'#151515',x,.55,z,g)}
+ao(3.6,5.6,0,.12,0,g)
