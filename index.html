@@ -30,7 +30,9 @@ canvas{display:block;position:fixed;inset:0}
 <button class="b g on" style="top:52px">D</button><button class="b g" style="top:98px">R</button><button class="b g" style="top:144px">L</button>
 <button class="b" id="re" style="right:12px;top:6px;width:46px;height:40px">↻</button>
 <button class="b" id="start">START</button><div id="rot">↻ போனை திருப்புங்க (landscape)</div>
+<script>addEventListener('error',e=>{const m=document.getElementById('msg');m.style.cssText+=';z-index:5;font-size:14px;background:#900';m.textContent='Error: '+(e.message||'file load failed')+' (line '+(e.lineno||0)+')'},true)</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>
 const T=THREE,R=new T.WebGLRenderer({antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
@@ -147,10 +149,9 @@ const flat=tex(()=>[0,230,0],4),rm=road.material,iceR=rm.roughnessMap;
 const TH=[{hz:[.78,.86,.93],tc:[.25,.5,.82],gc:[1,.55,.2],fog:'#dbe8f2',sky:'#dceaff',gnd:'#8a8f99',sun:'#fff4e0',land:'#ffffff',glow:1,leaf:'#1f4434',lump:'#eef3fa',lamp:'#ffd9a0',dust:'#eef4ff',map,r:iceR,n:1},
 {hz:[.98,.66,.36],tc:[.38,.34,.6],gc:[1,.5,.1],fog:'#e3a870',sky:'#ffd9a8',gnd:'#8a5a38',sun:'#ffc27a',land:'#e59a50',glow:0,leaf:'#7a7a35',lump:'#b9754a',lamp:'#ff9a40',dust:'#d9a066',map:dirt,r:flat,n:.6},
 {hz:[.75,.85,.95],tc:[.1,.35,.75],gc:[1,.8,.5],fog:'#b9cbd8',sky:'#cfe4ff',gnd:'#4f5c38',sun:'#ffffff',land:'#6d7f3c',glow:0,leaf:'#2f6b2c',lump:'#7a5c3a',lamp:'#fff2c0',dust:'#888888',map:tar,r:flat,n:0}];
-const pm=new T.PMREMGenerator(R),su=sky.material.uniforms,setSky=t=>{for(const k of['hz','tc','gc'])su[k].value.setRGB(...t[k])};
-for(const t of TH){setSky(t);t.env=pm.fromScene(es).texture}
+const su=sky.material.uniforms,setSky=t=>{for(const k of['hz','tc','gc'])su[k].value.setRGB(...t[k])};
 let th=-1;
-function theme(i){th=i;const t=TH[i];setSky(t);S.environment=t.env;S.fog.color.set(t.fog);hemi.color.set(t.sky);hemi.groundColor.set(t.gnd);sun.color.set(t.sun);
+function theme(i){th=i;const t=TH[i];setSky(t);S.fog.color.set(t.fog);hemi.color.set(t.sky);hemi.groundColor.set(t.gnd);sun.color.set(t.sun);
 snow.color.set(t.land);glow.value=t.glow;leafM.color.set(t.leaf);lumpM.color.set(t.lump);lampM.emissive.set(t.lamp);pts.material.color.set(t.dust);
 rm.map=t.map;rm.roughnessMap=t.r;rm.normalScale.set(t.n,t.n);caps.forEach(c=>c.visible=i==0)}
 
@@ -199,6 +200,4 @@ mesh(new T.BoxGeometry(2.1,.1,.4),c,0,1.75,-2,g);
 for(const x of[-.65,.65]){for(const[z,col]of[[2.17,'#fff6c8'],[-2.14,'#ff2222']])mesh(new T.BoxGeometry(.4,.18,.08),col,x,1.05,z,g).material.emissive.set(col);mesh(new T.BoxGeometry(.08,.4,.08),'#111',x,1.55,-2,g)}
 const wh=[];for(const x of[-1.1,1.1])for(const z of[-1.4,1.4]){const w=mesh(tyre,'#111',x,.5,z,g,1);mesh(hubG,'#bbb',0,0,0,w,.3,.8);wh.push(w);mesh(arch,'#151515',x,.55,z,g)}
 ao(3.6,5.6,0,.12,0,g);const lane=(v%4-1.5)*2.5;return{g,at,v,d:at,wh,lane,x:lane}});
-const mc=$('map').getContext('2d'),tc=$('tach').getContext('2d'),mp=(x,z)=>[105-(x+10)*.52,100-(z+115)*.34];
-function dot(p,c,r){mc.fillStyle=c;mc.beginPath();mc.arc(...mp(p.x,p.z),r,0,7);mc.fill()}
-function drawUI(kmh,rpm){mc.clearRect(0,0,110,110);mc.strokeStyle='#fff';mc.lineWidth=4;mc.beginPath();P.forEach((p,i)=
+const mc=$('map').getContext('2d'),tc=$('tach').getCo
