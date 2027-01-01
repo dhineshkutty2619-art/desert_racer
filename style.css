@@ -1,0 +1,42 @@
+:root{color-scheme:light dark}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a2538;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:fixed;inset:0}
+#msg{position:fixed;left:0;right:0;top:24%;text-align:center;color:#fff;text-shadow:0 2px 6px #000;font-weight:700;font-size:24px;pointer-events:auto;z-index:2}
+.b{position:fixed;border:2px solid #fff;background:#0008;color:#fff;font-weight:700;border-radius:12px;z-index:2}
+#map{position:fixed;top:6px;left:calc(50% - 55px);background:#0007;border-radius:10px;border:1px solid #fff5;z-index:2}
+#lap{position:fixed;top:120px;left:0;right:0;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 4px #000;font-size:15px;z-index:2}
+#tach{position:fixed;top:6px;left:env(safe-area-inset-left,6px);z-index:2}
+#wheel{position:fixed;left:14px;bottom:8px;width:min(56vh,240px);height:min(56vh,240px);border-radius:50%;touch-action:none;z-index:2}
+#wheel svg{width:100%;height:100%;pointer-events:none;display:block}
+.g{width:46px;height:42px;right:12px}.on{background:#f80;color:#111}
+#rot{display:none;position:fixed;inset:0;background:#123;color:#fff;place-items:center;font-size:22px;z-index:10;text-align:center;padding:20px}
+@media(orientation:portrait){#rot{display:grid}}
+body:not(.play)>*:not(#menu):not(#rot){visibility:hidden}
+#menu{position:fixed;inset:0;z-index:5;overflow:auto;touch-action:pan-y;padding:12px;background:#0a101c;color:#fff;text-align:center}
+#menu h2{margin:0 0 10px;font-size:20px;color:#ffb347}
+#menu h3{margin:12px 0 6px;font-size:16px}
+.grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.card{font:700 13px system-ui;padding:5px;width:170px;border-radius:12px;border:3px solid #ffffff30;background:#1c2940;color:#fff;cursor:pointer}
+.card img{display:block;width:100%;border-radius:8px;background:linear-gradient(#b9cbe0,#56657c)}
+.card span,.card small{display:block;margin-top:4px}
+.card small{font-weight:400;color:#b8c4d8}
+.card.sel{border-color:#ffb347;background:#4a3517}
+.card.go{margin-top:12px;padding:12px;background:#238636}
+:root{--u:min(calc(100vw / 844),calc(100vh / 390))}
+.b{background:rgba(10,16,28,.65);font:700 calc(var(--u)*15) system-ui,sans-serif}
+#map{top:calc(var(--u)*14);left:calc(var(--u)*16);right:auto;bottom:auto;width:calc(var(--u)*104);height:calc(var(--u)*92);object-fit:contain;border:2px solid #fff;background:rgba(10,16,28,.65);border-radius:12px}
+#tach{top:calc(var(--u)*12);left:auto;right:0;bottom:auto;width:calc(var(--u)*182);height:calc(var(--u)*83)}
+#wheel{left:calc(var(--u)*18);bottom:calc(var(--u)*14);width:calc(var(--u)*157);height:calc(var(--u)*157)}
+#brk{right:calc(var(--u)*116);bottom:calc(var(--u)*14);width:calc(var(--u)*84);height:calc(var(--u)*84)}
+#gas{right:calc(var(--u)*16);bottom:calc(var(--u)*14);width:calc(var(--u)*82);height:calc(var(--u)*128)}
+#dr{position:fixed;right:calc(var(--u)*16);top:calc(var(--u)*134);width:calc(var(--u)*58);border:2px solid #fff;border-radius:12px;overflow:hidden;z-index:2}
+#dr .g{display:block;width:100%;height:calc(var(--u)*46);border:0;background:#17213a;color:#fff;font:700 calc(var(--u)*20) system-ui}
+#dr .g[hidden]{display:none}#dr .g+.g{border-top:2px solid #fff}#dr .g.on{background:#b85c00}
+#mb{left:calc(50% - var(--u)*44);top:calc(var(--u)*12);width:calc(var(--u)*88);height:calc(var(--u)*44)}
+#pm{left:calc(50% - var(--u)*90);top:calc(var(--u)*62);width:calc(var(--u)*180);max-height:calc(100vh - var(--u)*72);overflow:auto;touch-action:pan-y;padding:6px;z-index:4;background:rgba(10,16,28,.94)}
+#pm button{display:block;width:100%;height:calc(var(--u)*44);margin:2px 0;border:0;border-radius:8px;background:#26344f;color:#fff;font:inherit}
+[hidden]{display:none!important}
+#lap{top:calc(var(--u)*62);font-size:calc(var(--u)*13);pointer-events:none}
+
+#menu input{font:700 18px system-ui;padding:10px;margin:4px;border-radius:10px;border:2px solid #fff6;background:#1c2940;color:#fff;text-align:center;user-select:text;-webkit-user-select:text}
+.card:disabled{opacity:.4}
