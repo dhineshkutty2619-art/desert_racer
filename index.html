@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rally Race 3D - Pro Edition</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="speedfx"></div>
+<div id="msg"></div>
+<canvas id="map" width="110" height="110"></canvas><div id="lap"></div>
+<canvas id="tach" width="364" height="166"></canvas>
+<div id="wheel"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#1d1d1f" stroke-width="22"/><circle cx="100" cy="100" r="88" fill="none" stroke="#38383b" stroke-width="22" stroke-dasharray="70 68.2" stroke-dashoffset="-103.6"/><circle cx="100" cy="100" r="97" fill="none" stroke="#777" stroke-width="1"/><path d="M20 74Q60 66 100 66T180 74L180 108Q150 112 134 132L124 184H76L66 132Q50 112 20 108Z" fill="#232325"/><path d="M42 110Q62 116 70 136L79 183H121L130 136Q138 116 158 110L140 110Q122 116 116 140L112 168H88L84 140Q78 116 60 110Z" fill="#b9bcc2"/><rect x="24" y="76" width="38" height="30" rx="7" fill="#0b0b0c" stroke="#666"/><path d="M24 91h38M43 76v30" stroke="#555"/><rect x="138" y="76" width="38" height="30" rx="7" fill="#0b0b0c" stroke="#666"/><path d="M138 91h38M157 76v30" stroke="#555"/><path d="M64 74Q100 66 136 74Q140 110 120 138Q100 148 80 138Q60 110 64 74Z" fill="#2c2c2f" stroke="#555"/><circle cx="100" cy="102" r="13" fill="none" stroke="#ccc" stroke-width="3"/><rect x="95" y="1" width="10" height="22" rx="2" fill="#f80"/></svg></div>
+<button class="b" id="brk" data-k="d">BRAKE</button><button class="b" id="gas" data-k="u">GAS</button>
+<div id="dr"><button class="g on">D</button><button class="g">R</button><button class="g" hidden>L</button></div>
+<button class="b" id="mb">☰ Menu</button>
+<button class="b" id="cam">📷 3rd Person</button>
+<div id="pm" class="b" hidden><button id="mHome">Home</button><button id="mCar">Change car</button><button id="mSet">Settings</button>
+<div id="set" hidden><button id="mSnd">Sound: On</button><button id="re">Restart race ↻</button></div></div>
+<div id="menu"></div>
+<div id="rot">↻ Rotate your phone (landscape)</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="game.js"></script>
+<script src="multiplayer.js"></script></body></html>
